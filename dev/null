@@ -1,13 +1,14 @@
 import React, { useState, useRef, useEffect } from "react";
-import { PALETTE, DEFAULT_TEXT, STYLE_DEFAULTS, FONT_OPTIONS, generate } from "./generate";
+import { PALETTE, PALETTE_CATS, DEFAULT_TEXT, STYLE_DEFAULTS, FONT_OPTIONS, generate } from "./generate";
 let idCounter = 0;
 const newId = () => ++idCounter;
-const EDITABLE = ["heading", "paragraph", "centered", "colored", "box", "quote"];
+const EDITABLE = ["heading", "paragraph", "centered", "colored", "spoiler", "box", "quote"];
 const TAG_FOR = {
   heading: "h2",
   paragraph: "p",
   centered: "p",
   colored: "span",
+  spoiler: "span",
   box: "div",
   quote: "blockquote"
 };
@@ -116,19 +117,174 @@ function ChatEditor({ comp, onUpdate }) {
     }
   ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", title: "\u4E0A\u79FB", onClick: () => moveMsg(i, -1) }, "\u2191"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", title: "\u4E0B\u79FB", onClick: () => moveMsg(i, 1) }, "\u2193"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn danger", title: "\u5220\u9664", onClick: () => removeMsg(i) }, "\u2715"))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", style: { marginTop: 6 }, onClick: addMsg }, "\uFF0B \u52A0\u4E00\u6761\u6D88\u606F")));
 }
-function Palette({ onDragStart, onDragEnd }) {
-  return /* @__PURE__ */ React.createElement("aside", { id: "palette" }, /* @__PURE__ */ React.createElement("h2", null, "\u7EC4\u4EF6\u5E93\uFF08\u62D6\u5230\u4E2D\u95F4\uFF09"), /* @__PURE__ */ React.createElement("div", { id: "palette-list" }, PALETTE.map((p) => /* @__PURE__ */ React.createElement(
-    "div",
+function GalgameEditor({ comp, onUpdate }) {
+  const lines = Array.isArray(comp.lines) ? comp.lines : [];
+  const visible = lines.filter((t) => t.trim());
+  const set = (patch) => onUpdate(comp.id, patch);
+  const setLine = (i, t) => set({ lines: lines.map((l, k) => k === i ? t : l) });
+  const addLine = () => set({ lines: [...lines, ""] });
+  const removeLine = (i) => set({ lines: lines.filter((_, k) => k !== i) });
+  const moveLine = (i, dir) => {
+    const j = i + dir;
+    if (j < 0 || j >= lines.length) return;
+    const next = [...lines];
+    [next[i], next[j]] = [next[j], next[i]];
+    set({ lines: next });
+  };
+  const bg = comp.bg || "https://via.placeholder.com/600x400";
+  const name = comp.name || "\u89D2\u8272\u540D";
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "galgame-box" }, /* @__PURE__ */ React.createElement("img", { className: "galgame-bg-img", src: bg, alt: "Galgame BG" }), /* @__PURE__ */ React.createElement("div", { className: "galgame-dialogue-area" }, /* @__PURE__ */ React.createElement("div", { className: "galgame-name" }, name), visible.map(
+    (t, i) => i === visible.length - 1 ? /* @__PURE__ */ React.createElement("div", { key: i, className: "galgame-last-line" }, t) : /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        key: i,
+        style: {
+          color: "#fff",
+          fontSize: "0.88em",
+          lineHeight: 1.4,
+          cursor: "pointer",
+          marginTop: i ? 6 : 0
+        }
+      },
+      t,
+      /* @__PURE__ */ React.createElement("span", { style: { float: "right", color: "#aaa", fontSize: "0.7em", marginLeft: 5 } }, "\u25BC")
+    )
+  ), !visible.length && /* @__PURE__ */ React.createElement("div", { className: "galgame-last-line" }, "\uFF08\u5728\u4E0B\u65B9\u8F93\u5165\u53F0\u8BCD\uFF09"))), /* @__PURE__ */ React.createElement("div", { className: "comp-controls" }, /* @__PURE__ */ React.createElement("label", null, "\u89D2\u8272\u540D", " ", /* @__PURE__ */ React.createElement("input", { type: "text", value: comp.name || "", placeholder: "\u540D\u5B57\u4F9D", onChange: (e) => set({ name: e.target.value }) })), /* @__PURE__ */ React.createElement("label", null, "\u80CC\u666F\u56FEURL", " ", /* @__PURE__ */ React.createElement("input", { type: "text", value: comp.bg || "", placeholder: "https://\u2026", onChange: (e) => set({ bg: e.target.value }) }))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 6 } }, lines.map((t, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "chat-msg-row" }, /* @__PURE__ */ React.createElement(
+    "textarea",
     {
-      key: p.type,
-      className: "palette-item",
-      draggable: true,
-      onDragStart: (e) => onDragStart(e, p.type),
-      onDragEnd
-    },
-    /* @__PURE__ */ React.createElement("span", { className: "ico" }, p.ico),
-    /* @__PURE__ */ React.createElement("span", null, p.name)
-  ))));
+      className: "chat-msg-input",
+      value: t,
+      placeholder: "\u7B2C" + (i + 1) + "\u53E5\u53F0\u8BCD",
+      onChange: (e) => setLine(i, e.target.value)
+    }
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", title: "\u4E0A\u79FB", onClick: () => moveLine(i, -1) }, "\u2191"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", title: "\u4E0B\u79FB", onClick: () => moveLine(i, 1) }, "\u2193"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn danger", title: "\u5220\u9664", onClick: () => removeLine(i) }, "\u2715"))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", style: { marginTop: 6 }, onClick: addLine }, "\uFF0B \u52A0\u4E00\u53E5\u53F0\u8BCD")));
+}
+function MomentsEditor({ comp, onUpdate }) {
+  const replies = Array.isArray(comp.replies) ? comp.replies : [];
+  const visible = replies.filter((r) => r && (r.text || "").trim());
+  const set = (patch) => onUpdate(comp.id, patch);
+  const setReply = (i, patch) => set({ replies: replies.map((r, k) => k === i ? { ...r, ...patch } : r) });
+  const addReply = () => set({ replies: [...replies, { who: "", text: "" }] });
+  const removeReply = (i) => set({ replies: replies.filter((_, k) => k !== i) });
+  const moveReply = (i, dir) => {
+    const j = i + dir;
+    if (j < 0 || j >= replies.length) return;
+    const next = [...replies];
+    [next[i], next[j]] = [next[j], next[i]];
+    set({ replies: next });
+  };
+  const avatar = comp.avatar || "https://via.placeholder.com/80";
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "moments-card" }, /* @__PURE__ */ React.createElement("div", { className: "moments-head" }, /* @__PURE__ */ React.createElement("img", { className: "moments-avatar", src: avatar, alt: "avatar" }), /* @__PURE__ */ React.createElement("div", { className: "moments-meta" }, /* @__PURE__ */ React.createElement("div", { className: "moments-name" }, comp.name || "\u540D\u5B57"), /* @__PURE__ */ React.createElement("div", { className: "moments-time" }, comp.time || "\u6628\u5929 14:32"))), /* @__PURE__ */ React.createElement("div", { className: "moments-text" }, comp.text || ""), comp.photo ? /* @__PURE__ */ React.createElement("img", { className: "moments-photo", src: comp.photo, alt: "photo" }) : null, /* @__PURE__ */ React.createElement("div", { className: "moments-actions" }, /* @__PURE__ */ React.createElement("span", { className: "moments-like" }, "\u2665 ", comp.likes || ""), /* @__PURE__ */ React.createElement("span", { className: "moments-comment" }, "\u8BC4\u8BBA")), visible.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "moments-replies" }, visible.map((r, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "moments-reply" }, /* @__PURE__ */ React.createElement("span", { className: "moments-reply-who" }, r.who || "", "\uFF1A"), r.text)))), /* @__PURE__ */ React.createElement("div", { className: "comp-controls" }, /* @__PURE__ */ React.createElement("label", null, "\u540D\u5B57", " ", /* @__PURE__ */ React.createElement("input", { type: "text", value: comp.name || "", placeholder: "\u6797\u665A", onChange: (e) => set({ name: e.target.value }) })), /* @__PURE__ */ React.createElement("label", null, "\u5934\u50CFURL", " ", /* @__PURE__ */ React.createElement("input", { type: "text", value: comp.avatar || "", placeholder: "https://\u2026", onChange: (e) => set({ avatar: e.target.value }) })), /* @__PURE__ */ React.createElement("label", null, "\u65F6\u95F4", " ", /* @__PURE__ */ React.createElement("input", { type: "text", value: comp.time || "", placeholder: "\u6628\u5929 14:32", onChange: (e) => set({ time: e.target.value }) })), /* @__PURE__ */ React.createElement("label", null, "\u70B9\u8D5E\u6570", " ", /* @__PURE__ */ React.createElement("input", { type: "text", value: comp.likes || "", placeholder: "12", onChange: (e) => set({ likes: e.target.value }) })), /* @__PURE__ */ React.createElement("label", null, "\u914D\u56FEURL", " ", /* @__PURE__ */ React.createElement("input", { type: "text", value: comp.photo || "", placeholder: "https://\u2026\uFF08\u53EF\u7A7A\uFF09", onChange: (e) => set({ photo: e.target.value }) }))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 6 } }, /* @__PURE__ */ React.createElement(
+    "textarea",
+    {
+      className: "chat-msg-input",
+      style: { width: "100%", minHeight: 48 },
+      value: comp.text || "",
+      placeholder: "\u670B\u53CB\u5708\u6B63\u6587\u2026",
+      onChange: (e) => set({ text: e.target.value })
+    }
+  )), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 6 } }, replies.map((r, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "chat-msg-row" }, /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      className: "chat-msg-sub",
+      style: { width: 90 },
+      type: "text",
+      value: r.who || "",
+      placeholder: "\u56DE\u590D\u4EBA",
+      onChange: (e) => setReply(i, { who: e.target.value })
+    }
+  ), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      className: "chat-msg-input",
+      type: "text",
+      value: r.text || "",
+      placeholder: "\u56DE\u590D\u5185\u5BB9",
+      onChange: (e) => setReply(i, { text: e.target.value })
+    }
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", title: "\u4E0A\u79FB", onClick: () => moveReply(i, -1) }, "\u2191"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", title: "\u4E0B\u79FB", onClick: () => moveReply(i, 1) }, "\u2193"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn danger", title: "\u5220\u9664", onClick: () => removeReply(i) }, "\u2715"))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", style: { marginTop: 6 }, onClick: addReply }, "\uFF0B \u52A0\u4E00\u6761\u56DE\u590D")));
+}
+function ForumEditor({ comp, onUpdate }) {
+  const replies = Array.isArray(comp.replies) ? comp.replies : [];
+  const set = (patch) => onUpdate(comp.id, patch);
+  const setReply = (i, patch) => set({ replies: replies.map((r, k) => k === i ? { ...r, ...patch } : r) });
+  const addReply = () => set({ replies: [...replies, { user: "", time: "", text: "" }] });
+  const removeReply = (i) => set({ replies: replies.filter((_, k) => k !== i) });
+  const moveReply = (i, dir) => {
+    const j = i + dir;
+    if (j < 0 || j >= replies.length) return;
+    const next = [...replies];
+    [next[i], next[j]] = [next[j], next[i]];
+    set({ replies: next });
+  };
+  const avatar = comp.avatar || "https://via.placeholder.com/72";
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "forum-post" }, /* @__PURE__ */ React.createElement("div", { className: "forum-head" }, /* @__PURE__ */ React.createElement("img", { className: "forum-avatar", src: avatar, alt: "avatar" }), /* @__PURE__ */ React.createElement("div", { className: "forum-userbox" }, /* @__PURE__ */ React.createElement("div", { className: "forum-username" }, comp.username || "\u697C\u4E3B"), /* @__PURE__ */ React.createElement("div", { className: "forum-time" }, comp.time || "\u53D1\u8868\u4E8E 2026-08-19 02:00")), /* @__PURE__ */ React.createElement("span", { className: "forum-floor" }, "\u697C\u4E3B")), /* @__PURE__ */ React.createElement("div", { className: "forum-title" }, comp.title || ""), /* @__PURE__ */ React.createElement("div", { className: "forum-content" }, comp.content || ""), /* @__PURE__ */ React.createElement("div", { className: "forum-replies" }, replies.filter((r) => r && (r.text || "").trim()).map((r, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "forum-reply" }, /* @__PURE__ */ React.createElement("div", { className: "forum-reply-head" }, /* @__PURE__ */ React.createElement("span", { className: "forum-reply-user" }, i + 1, "\u697C \xB7 ", r.user || ""), /* @__PURE__ */ React.createElement("span", { className: "forum-reply-time" }, r.time || "")), /* @__PURE__ */ React.createElement("div", { className: "forum-reply-text" }, r.text))))), /* @__PURE__ */ React.createElement("div", { className: "comp-controls" }, /* @__PURE__ */ React.createElement("label", null, "\u7528\u6237\u540D", " ", /* @__PURE__ */ React.createElement("input", { type: "text", value: comp.username || "", placeholder: "\u697C\u4E3BID", onChange: (e) => set({ username: e.target.value }) })), /* @__PURE__ */ React.createElement("label", null, "\u5934\u50CFURL", " ", /* @__PURE__ */ React.createElement("input", { type: "text", value: comp.avatar || "", placeholder: "https://\u2026", onChange: (e) => set({ avatar: e.target.value }) })), /* @__PURE__ */ React.createElement("label", null, "\u65F6\u95F4", " ", /* @__PURE__ */ React.createElement("input", { type: "text", value: comp.time || "", placeholder: "\u53D1\u8868\u4E8E 2026-08-19 02:00", onChange: (e) => set({ time: e.target.value }) }))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 6 } }, /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      className: "chat-msg-input",
+      style: { width: "100%" },
+      type: "text",
+      value: comp.title || "",
+      placeholder: "\u5E16\u5B50\u6807\u9898\uFF0C\u5982\uFF1A\u3010\u8BA8\u8BBA\u3011\u6765\u804A\u804A\u2026",
+      onChange: (e) => set({ title: e.target.value })
+    }
+  ), /* @__PURE__ */ React.createElement(
+    "textarea",
+    {
+      className: "chat-msg-input",
+      style: { width: "100%", minHeight: 48, marginTop: 6 },
+      value: comp.content || "",
+      placeholder: "\u5E16\u5B50\u6B63\u6587\u2026",
+      onChange: (e) => set({ content: e.target.value })
+    }
+  )), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 6 } }, replies.map((r, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "chat-msg-row" }, /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      className: "chat-msg-sub",
+      style: { width: 84 },
+      type: "text",
+      value: r.user || "",
+      placeholder: "ID",
+      onChange: (e) => setReply(i, { user: e.target.value })
+    }
+  ), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      className: "chat-msg-sub",
+      style: { width: 80 },
+      type: "text",
+      value: r.time || "",
+      placeholder: "\u65F6\u95F4",
+      onChange: (e) => setReply(i, { time: e.target.value })
+    }
+  ), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      className: "chat-msg-input",
+      type: "text",
+      value: r.text || "",
+      placeholder: "\u56DE\u590D\u5185\u5BB9",
+      onChange: (e) => setReply(i, { text: e.target.value })
+    }
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", title: "\u4E0A\u79FB", onClick: () => moveReply(i, -1) }, "\u2191"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", title: "\u4E0B\u79FB", onClick: () => moveReply(i, 1) }, "\u2193"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn danger", title: "\u5220\u9664", onClick: () => removeReply(i) }, "\u2715"))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", style: { marginTop: 6 }, onClick: addReply }, "\uFF0B \u52A0\u4E00\u6761\u56DE\u590D")));
+}
+function Palette({ onDragStart, onDragEnd }) {
+  return /* @__PURE__ */ React.createElement("aside", { id: "palette" }, /* @__PURE__ */ React.createElement("h2", null, "\u7EC4\u4EF6\u5E93 \xB7 \u62D6\u5230\u4E2D\u95F4\u753B\u5E03"), /* @__PURE__ */ React.createElement("div", { id: "palette-list" }, PALETTE_CATS.map((cat) => {
+    const items = PALETTE.filter((p) => p.cat === cat.key);
+    if (!items.length) return null;
+    return /* @__PURE__ */ React.createElement("div", { key: cat.key, className: "palette-cat" }, /* @__PURE__ */ React.createElement("div", { className: "palette-cat-title" }, cat.name), items.map((p) => /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        key: p.type,
+        className: "palette-item",
+        draggable: true,
+        onDragStart: (e) => onDragStart(e, p.type),
+        onDragEnd
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "ico" }, p.ico),
+      /* @__PURE__ */ React.createElement("span", null, p.name)
+    )));
+  })));
 }
 function ComponentItem({
   comp,
@@ -204,11 +360,14 @@ function ComponentItem({
     )))), /* @__PURE__ */ React.createElement("p", { style: { textAlign: "center", color: "#888", fontSize: 13, marginTop: 10 } }, "( \u70B9\u51FB\u4FE1\u5C01\u5F00\u542F / \u518D\u6B21\u70B9\u51FB\u6536\u56DE )")),
     comp.type === "sticky" && /* @__PURE__ */ React.createElement(StickyEditor, { comp, cls, onUpdate }),
     comp.type === "chat" && /* @__PURE__ */ React.createElement(ChatEditor, { comp, onUpdate }),
+    comp.type === "galgame" && /* @__PURE__ */ React.createElement(GalgameEditor, { comp, onUpdate }),
+    comp.type === "moments" && /* @__PURE__ */ React.createElement(MomentsEditor, { comp, onUpdate }),
+    comp.type === "forum" && /* @__PURE__ */ React.createElement(ForumEditor, { comp, onUpdate }),
     isText && /* @__PURE__ */ React.createElement(
       EditableText,
       {
         as: TAG_FOR[comp.type],
-        className: cls,
+        className: cls + (comp.type === "spoiler" ? " spoiler-blur" : ""),
         value: comp.text,
         onChange: (t) => onUpdate(comp.id, { text: t })
       }
@@ -283,16 +442,26 @@ export default function App() {
       title: type === "music" ? "Come Here" : "",
       artist: type === "music" ? "Kath Bloom" : "",
       variant: type === "sticky" ? "ruled" : "",
-      name: type === "chat" ? "\u6D4B\u8BD5" : "",
+      name: type === "chat" ? "\u6D4B\u8BD5" : type === "galgame" ? "\u540D\u5B57\u4F9D" : type === "moments" ? "\u6797\u665A" : "",
       status: type === "chat" ? "Online" : "",
       avatar: "",
-      time: type === "chat" ? "\u4ECA\u5929 18:51" : "",
+      time: type === "chat" ? "\u4ECA\u5929 18:51" : type === "moments" ? "\u6628\u5929 14:32" : type === "forum" ? "\u53D1\u8868\u4E8E 2026-08-19 02:00" : "",
       inputText: type === "chat" ? "iMessage \u4FE1\u606F" : "",
       messages: type === "chat" ? [
         { side: "right", text: "Pain endless rest.", sub: "\u5DF2\u9001\u8FBE" },
         { side: "left", text: "Forever happiness with you." },
         { side: "left", text: "\u4ECA\u665A\u4E00\u8D77\u53BB\u770B\u70DF\u82B1\u5417\uFF1F" },
         { side: "right", text: "\u597D\u554A\uFF0C\u8001\u5730\u65B9\u89C1\u3002", sub: "\u5DF2\u9001\u8FBE" }
+      ] : void 0,
+      bg: "",
+      lines: type === "galgame" ? ["\u300C\u5BF9\u8BDD1\u300D\u3002", "\u300C\u4F60\u4E00\u76F4\u7528\u8FD9\u79CD\u773C\u795E\u770B\u7740\u6211\u7684\u8BDD\u3002\u300D", "\u300C\u54C8\u54C8\uFF01\uFF1F\u300D"] : void 0,
+      photo: "",
+      likes: type === "moments" ? "12" : "",
+      username: type === "forum" ? "\u697C\u4E3B\u5C0F\u53F7" : "",
+      content: type === "forum" ? "\u5982\u9898\uFF0C\u6211\u5148\u6765\uFF1A\u613F\u6211\u80FD\u9759\u4E0B\u5FC3\u6765\uFF0C\u5E73\u548C\u5730\u9886\u7565\u4ED6\u4EBA\u80FD\u529B\u4E0E\u5FC3\u667A\u3002" : "",
+      replies: type === "moments" ? [{ who: "\u963F\u5317", text: "\u597D\u7F8E\uFF01\u4ECA\u5929\u6211\u4E5F\u770B\u5230\u665A\u971E\u4E86" }, { who: "\u6211", text: "\u54C8\u54C8\u4E0B\u6B21\u4E00\u8D77\u770B" }] : type === "forum" ? [
+        { user: "\u8DEF\u4EBA\u7532", time: "02:05", text: "\u6C99\u53D1\uFF01\u8FD9\u53E5\u6211\u4E5F\u5F88\u559C\u6B22\u3002" },
+        { user: "\u8DEF\u4EBA\u4E59", time: "02:10", text: "+1\uFF0C\u540C\u611F\u3002" }
       ] : void 0,
       ...extra
     };
@@ -357,7 +526,7 @@ export default function App() {
     }
     resetDrag();
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "app" }, /* @__PURE__ */ React.createElement("header", null, "AO3 \u4F4E\u4EE3\u7801\u76AE\u80A4\u7F16\u8F91\u5668", /* @__PURE__ */ React.createElement("small", null, "\u62D6\u7EC4\u4EF6 \xB7 \u6539\u6587\u5B57 \xB7 \u81EA\u52A8\u751F\u6210 HTML \u4E0E Workskin \u4EE3\u7801")), /* @__PURE__ */ React.createElement("main", null, /* @__PURE__ */ React.createElement(Palette, { onDragStart: onPaletteDragStart, onDragEnd: resetDrag }), /* @__PURE__ */ React.createElement("section", { id: "canvas" }, /* @__PURE__ */ React.createElement("div", { className: "canvas-bar" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "app" }, /* @__PURE__ */ React.createElement("header", null, /* @__PURE__ */ React.createElement("span", { className: "logo" }, "ao"), /* @__PURE__ */ React.createElement("span", { className: "title" }, "ao\u4EE3\u7801\u7F16\u8F91"), /* @__PURE__ */ React.createElement("small", null, "\u62D6\u7EC4\u4EF6 \xB7 \u6539\u6587\u5B57 \xB7 \u81EA\u52A8\u751F\u6210 HTML \u4E0E Workskin \u4EE3\u7801")), /* @__PURE__ */ React.createElement("main", null, /* @__PURE__ */ React.createElement(Palette, { onDragStart: onPaletteDragStart, onDragEnd: resetDrag }), /* @__PURE__ */ React.createElement("section", { id: "canvas" }, /* @__PURE__ */ React.createElement("div", { className: "canvas-bar" }, /* @__PURE__ */ React.createElement(
     FormatToolbar,
     {
       comp: components.find((c) => c.id === selectedId) || null,

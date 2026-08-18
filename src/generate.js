@@ -1,18 +1,30 @@
 // AO3 代码生成纯函数：根据组件数组生成 HTML / Workskin(CSS) / 预览 CSS
 
 export const PALETTE = [
-  { type: 'heading',   name: '居中小标题', ico: 'H' },
-  { type: 'paragraph', name: '正文段落',   ico: '¶' },
-  { type: 'centered',  name: '居中文字',   ico: '≡' },
-  { type: 'colored',   name: '彩色文字',   ico: 'A' },
-  { type: 'box',       name: '边框卡片',   ico: '▢' },
-  { type: 'quote',     name: '引用块',     ico: '❝' },
-  { type: 'divider',   name: '分隔线',     ico: '—' },
-  { type: 'image',     name: '图片',       ico: '🖼' },
-  { type: 'music',     name: '音乐卡片',   ico: '♪' },
-  { type: 'envelope',  name: '信封卡片',   ico: '✉' },
-  { type: 'chat',      name: '聊天窗口',   ico: '💬' },
-  { type: 'sticky',    name: '便利贴',     ico: '📝' },
+  { type: 'heading',   name: '居中小标题', ico: 'H',  cat: 'text' },
+  { type: 'paragraph', name: '正文段落',   ico: '¶',  cat: 'text' },
+  { type: 'centered',  name: '居中文字',   ico: '≡',  cat: 'text' },
+  { type: 'colored',   name: '彩色文字',   ico: 'A',  cat: 'text' },
+  { type: 'spoiler',   name: '模糊文字',   ico: '◐',  cat: 'text' },
+  { type: 'quote',     name: '引用块',     ico: '❝',  cat: 'text' },
+  { type: 'divider',   name: '分隔线',     ico: '—',  cat: 'deco' },
+  { type: 'box',       name: '边框卡片',   ico: '▢',  cat: 'card' },
+  { type: 'envelope',  name: '信封卡片',   ico: '✉',  cat: 'card' },
+  { type: 'sticky',    name: '便利贴',     ico: '📝', cat: 'card' },
+  { type: 'chat',      name: '聊天窗口',   ico: '💬', cat: 'card' },
+  { type: 'galgame',   name: '游戏对话',   ico: '🎮', cat: 'card' },
+  { type: 'moments',   name: '朋友圈',     ico: '📱', cat: 'card' },
+  { type: 'forum',     name: '论坛体',     ico: '📄', cat: 'card' },
+  { type: 'image',     name: '图片',       ico: '🖼',  cat: 'media' },
+  { type: 'music',     name: '音乐卡片',   ico: '♪',  cat: 'media' },
+]
+
+// 组件库分类顺序（Palette 按此分组展示）
+export const PALETTE_CATS = [
+  { key: 'text',  name: '文字' },
+  { key: 'card',  name: '卡片' },
+  { key: 'media', name: '媒体' },
+  { key: 'deco',  name: '装饰' },
 ]
 
 export const DEFAULT_TEXT = {
@@ -20,6 +32,7 @@ export const DEFAULT_TEXT = {
   paragraph: '在这里写正文内容，点击即可修改文字。',
   centered: '这一段文字会居中显示。',
   colored: '彩色高亮文字',
+  spoiler: '被模糊处理的隐秘内容（鼠标移上去或手机按住即可看清）',
   box: '这是带边框的卡片，适合放提示、注释或作者说。',
   quote: '“引用的句子会显示成斜体并带左边框。”',
   divider: '',
@@ -28,6 +41,9 @@ export const DEFAULT_TEXT = {
   envelope: '亲爱的阁下：\n愿我能静下心来，真诚地认知自己起心动念的好与坏，平和地领略他人能力与心智。\n重新挑拣一遍我已有的好处与错处，必然会是静静地一让，让我再理解一次自己的里里外外。\nfrom yn',
   sticky: '4月15日 备忘录：\n1. 记得去图书馆还书\n2. 晚上七点在老地方见\n3. 不要忘记带钥匙！',
   chat: '',
+  galgame: '',
+  moments: '',
+  forum: '',
 }
 
 function escapeHTML(s) {
@@ -47,7 +63,8 @@ export const STYLE_DEFAULTS = {
   heading:   { fontSize: '26px', color: '#2a2a2a' },
   paragraph: { fontSize: '16px', color: '#333333' },
   centered:  { fontSize: '16px', color: '#555555' },
-  colored:   { fontSize: '16px', color: '#990000' },
+  colored:   { fontSize: '16px', color: '#333333' },
+  spoiler:   { fontSize: '16px', color: '#333333' },
   box:       { fontSize: '16px', color: '#2a2a2a' },
   quote:     { fontSize: '16px', color: '#444444' },
   divider:   {},
@@ -352,13 +369,189 @@ const WA_IOS_CSS = {
   display: table !important;`,
 }
 
+// 模糊文字样式（用户提供，AO3 可用）。
+// 默认 blur(4px)，鼠标悬停 / 手机长按时变清晰（hover + active 拆成两条防作用域泄漏）。
+const SPOILER_CSS = {
+  '.spoiler-blur': `  filter: blur(4px) !important;
+  transition: filter 0.3s ease !important;
+  cursor: pointer !important;
+  display: inline-block !important;`,
+  '.spoiler-blur:hover': `  filter: blur(0px) !important;`,
+  '.spoiler-blur:active': `  filter: blur(0px) !important;`,
+}
+
+// 游戏对话样式（用户提供，AO3 可用）。
+// 背景立绘 + 底部深色对话框；台词用嵌套 <details> 逐句点击推进（同聊天窗的翻页思路）。
+const GALGAME_CSS = {
+  '.galgame-box': `  position: relative !important;
+  width: 100% !important;
+  max-width: 500px !important;
+  margin: 20px auto !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6) !important;
+  font-family: sans-serif !important;`,
+  '.galgame-bg-img': `  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+  border: none !important;`,
+  '.galgame-dialogue-area': `  position: absolute !important;
+  bottom: 10px !important;
+  left: 3% !important;
+  right: 3% !important;
+  width: 94% !important;
+  background: rgba(12, 14, 22, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 6px !important;
+  padding: 10px 14px !important;
+  box-sizing: border-box !important;
+  z-index: 5 !important;`,
+  '.galgame-name': `  color: #ffffff !important;
+  font-weight: bold !important;
+  font-size: 0.85em !important;
+  margin-bottom: 4px !important;`,
+  '.click-dialogue': `  margin: 0 !important;
+  padding: 0 !important;`,
+  '.click-dialogue.sub-line': `  margin-top: 6px !important;`,
+  '.click-dialogue > summary': `  color: #ffffff !important;
+  font-size: 0.88em !important;
+  line-height: 1.4 !important;
+  cursor: pointer !important;
+  outline: none !important;
+  list-style: none !important;
+  user-select: none !important;`,
+  '.click-dialogue > summary::-webkit-details-marker': `  display: none !important;`,
+  '.galgame-last-line': `  color: #ffffff !important;
+  font-size: 0.88em !important;
+  line-height: 1.4 !important;
+  margin-top: 6px !important;`,
+  '.click-arrow': `  float: right !important;
+  font-size: 0.7em !important;
+  color: #aaa !important;
+  margin-left: 5px !important;`,
+  '.galgame-box p': `  margin: 0 !important;
+  padding: 0 !important;`,
+}
+
+// 朋友圈样式（自设计，黑白灰微信朋友圈风格，AO3 可用）。
+const MOMENTS_CSS = {
+  '.moments-card': `  max-width: 420px !important;
+  margin: 18px auto !important;
+  background: #ffffff !important;
+  border: 1px solid #ebebeb !important;
+  border-radius: 12px !important;
+  padding: 14px 14px 8px !important;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06) !important;`,
+  '.moments-head': `  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;`,
+  '.moments-avatar': `  width: 40px !important;
+  height: 40px !important;
+  border-radius: 8px !important;
+  object-fit: cover !important;
+  border: 1px solid #eee !important;
+  flex-shrink: 0 !important;`,
+  '.moments-meta': `  line-height: 1.35 !important;`,
+  '.moments-name': `  font-weight: 700 !important;
+  color: #1f1f1f !important;
+  font-size: 0.9em !important;`,
+  '.moments-time': `  color: #999 !important;
+  font-size: 0.72em !important;`,
+  '.moments-text': `  color: #2b2b2b !important;
+  font-size: 0.9em !important;
+  line-height: 1.6 !important;
+  margin: 10px 0 8px !important;`,
+  '.moments-photo': `  width: 100% !important;
+  max-width: 100% !important;
+  border-radius: 8px !important;
+  margin: 4px 0 8px !important;
+  border: 1px solid #f0f0f0 !important;`,
+  '.moments-actions': `  border-top: 1px solid #f2f2f2 !important;
+  padding: 8px 0 4px !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 18px !important;
+  font-size: 0.78em !important;`,
+  '.moments-like': `  color: #8a8a8a !important;`,
+  '.moments-comment': `  color: #8a8a8a !important;`,
+  '.moments-replies': `  background: #f7f7f5 !important;
+  border-radius: 6px !important;
+  padding: 6px 10px !important;
+  margin-bottom: 6px !important;`,
+  '.moments-reply': `  font-size: 0.8em !important;
+  color: #3a3a3a !important;
+  line-height: 1.5 !important;`,
+  '.moments-reply-who': `  font-weight: 700 !important;
+  color: #1f1f1f !important;`,
+}
+
+// 论坛体样式（自设计，BBS 帖子风格，AO3 可用）。
+const FORUM_CSS = {
+  '.forum-post': `  max-width: 520px !important;
+  margin: 18px auto !important;
+  background: #ffffff !important;
+  border: 1px solid #e6e4e0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;`,
+  '.forum-head': `  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 12px 16px !important;
+  background: #fafaf9 !important;
+  border-bottom: 1px solid #eee !important;`,
+  '.forum-avatar': `  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  flex-shrink: 0 !important;`,
+  '.forum-userbox': `  flex: 1 !important;
+  line-height: 1.35 !important;`,
+  '.forum-username': `  font-weight: 700 !important;
+  font-size: 0.88em !important;
+  color: #1f1f1f !important;`,
+  '.forum-time': `  font-size: 0.7em !important;
+  color: #9a9a9a !important;`,
+  '.forum-floor': `  font-size: 0.7em !important;
+  color: #fff !important;
+  background: #c9c9c5 !important;
+  border-radius: 4px !important;
+  padding: 2px 8px !important;`,
+  '.forum-title': `  font-weight: 700 !important;
+  font-size: 0.95em !important;
+  padding: 12px 16px 2px !important;
+  color: #1f1f1f !important;`,
+  '.forum-content': `  font-size: 0.88em !important;
+  line-height: 1.7 !important;
+  color: #333 !important;
+  padding: 6px 16px 14px !important;`,
+  '.forum-replies': `  border-top: 1px solid #eee !important;
+  background: #fafaf9 !important;
+  padding: 4px 16px !important;`,
+  '.forum-reply': `  padding: 8px 0 !important;
+  border-bottom: 1px dashed #e4e2de !important;`,
+  '.forum-reply:last-child': `  border-bottom: none !important;`,
+  '.forum-reply-head': `  display: flex !important;
+  justify-content: space-between !important;
+  font-size: 0.72em !important;
+  color: #9a9a9a !important;
+  margin-bottom: 2px !important;`,
+  '.forum-reply-user': `  color: #2f2f2f !important;
+  font-weight: 600 !important;`,
+  '.forum-reply-time': `  color: #b0b0b0 !important;`,
+  '.forum-reply-text': `  font-size: 0.82em !important;
+  color: #3a3a3a !important;
+  line-height: 1.6 !important;`,
+}
+
 // 各类型的基础样式（不含字号/颜色，那两个由组件状态覆盖）
 const BASE = {
   heading:   { 'text-align': 'center', 'font-family': 'Georgia, "Times New Roman", serif', 'margin': '1.6em 0 0.8em' },
   paragraph: { 'font-family': 'Verdana, Arial, sans-serif', 'line-height': '1.8', 'margin': '0 0 1em' },
   centered:  { 'text-align': 'center', 'font-style': 'italic', 'margin': '1em 0' },
   colored:   { 'font-weight': 'bold' },
-  box:       { 'border': '2px solid #990000', 'padding': '1em 1.5em', 'margin': '1.5em 0', 'background': '#fff', 'border-radius': '6px' },
+  box:       { 'border': '1px solid #d0d0d0', 'padding': '1em 1.5em', 'margin': '1.5em 0', 'background': '#fafafa', 'border-radius': '8px' },
   quote:     { 'border-left': '4px solid #888', 'padding-left': '1em', 'margin': '1.5em 2em', 'font-style': 'italic' },
   divider:   { 'border': 'none', 'border-top': '1px solid #ccc', 'margin': '2em 0' },
 }
@@ -394,8 +587,40 @@ export function cssRules(comp) {
   if (comp.type === 'chat') {
     return Object.entries(WA_IOS_CSS).map(([sel, body]) => ({ sel, body }))
   }
+  if (comp.type === 'spoiler') {
+    const rules = Object.entries(SPOILER_CSS).map(([sel, body]) => ({ sel, body }))
+    const body = cssBody(comp)
+    if (body) rules.push({ sel: '.' + cls, body })
+    return rules
+  }
+  if (comp.type === 'galgame') {
+    return Object.entries(GALGAME_CSS).map(([sel, body]) => ({ sel, body }))
+  }
+  if (comp.type === 'moments') {
+    return Object.entries(MOMENTS_CSS).map(([sel, body]) => ({ sel, body }))
+  }
+  if (comp.type === 'forum') {
+    return Object.entries(FORUM_CSS).map(([sel, body]) => ({ sel, body }))
+  }
   const body = cssBody(comp)
   return body ? [{ sel: '.' + cls, body }] : []
+}
+
+// 游戏对话台词 → 嵌套 <details> 逐句点击推进（第一层无 sub-line，内层加）
+function galgameLines(lines) {
+  const L = lines
+    .map((l) => l.trim())
+    .filter((l) => l.length)
+  if (!L.length) return `        <div class="galgame-last-line">（点此输入台词）</div>`
+  let inner = `        <div class="galgame-last-line">${escapeHTML(L[L.length - 1])}</div>`
+  for (let i = L.length - 2; i >= 0; i--) {
+    const sub = i === 0 ? '' : ' sub-line'
+    inner = `        <details class="click-dialogue${sub}">
+          <summary>${escapeHTML(L[i])}<span class="click-arrow">▼</span></summary>
+${inner}
+        </details>`
+  }
+  return inner
 }
 
 export function htmlFor(comp) {
@@ -409,6 +634,8 @@ export function htmlFor(comp) {
       return `    <p class="${cls}">${toHTMLText(comp.text)}</p>`
     case 'colored':
       return `    <span class="${cls}">${toHTMLText(comp.text)}</span>`
+    case 'spoiler':
+      return `    <span class="${cls} spoiler-blur">${toHTMLText(comp.text)}</span>`
     case 'box':
       return `    <div class="${cls}">${toHTMLText(comp.text)}</div>`
     case 'quote':
@@ -461,8 +688,86 @@ ${body}
     </details>
     <p style="text-align: center; color: #888; font-size: 13px; margin-top: 10px;">( 点击信封开启 / 再次点击收回 )</p>`
     }
-    case 'chat': {
-      const name = comp.name || '测试'
+    case 'galgame': {
+      const name = comp.name || '角色名'
+      const bg = comp.bg || 'https://via.placeholder.com/600x400'
+      return `    <div class="galgame-box">
+      <img class="galgame-bg-img" src="${escapeHTML(bg)}" alt="Galgame BG" />
+      <div class="galgame-dialogue-area">
+        <div class="galgame-name">${escapeHTML(name)}</div>
+${galgameLines(Array.isArray(comp.lines) ? comp.lines : [])}
+      </div>
+    </div>` +
+        (comp.bg ? '' : '\n    <!-- 提示：请把背景图地址换成你自己的链接 -->')
+    }
+    case 'moments': {
+      const name = comp.name || '名字'
+      const avatar = comp.avatar || 'https://via.placeholder.com/80'
+      const time = comp.time || '昨天 14:32'
+      const photo = comp.photo || ''
+      const likes = comp.likes || ''
+      const replies = Array.isArray(comp.replies)
+        ? comp.replies.filter((r) => r && (r.text || '').trim())
+        : []
+      const replyHtml = replies
+        .map(
+          (r) =>
+            `      <div class="moments-reply"><span class="moments-reply-who">${escapeHTML(r.who || '')}：</span>${escapeHTML(r.text)}</div>`
+        )
+        .join('\n')
+      return `    <div class="moments-card">
+      <div class="moments-head">
+        <img class="moments-avatar" src="${escapeHTML(avatar)}" alt="avatar" />
+        <div class="moments-meta">
+          <div class="moments-name">${escapeHTML(name)}</div>
+          <div class="moments-time">${escapeHTML(time)}</div>
+        </div>
+      </div>
+      <div class="moments-text">${toHTMLText(comp.text || '')}</div>
+${photo ? `      <img class="moments-photo" src="${escapeHTML(photo)}" alt="photo" />\n` : ''}      <div class="moments-actions">
+        <span class="moments-like">♥ ${escapeHTML(likes)}</span>
+        <span class="moments-comment">评论</span>
+      </div>
+${replyHtml ? `      <div class="moments-replies">\n${replyHtml}\n      </div>\n` : ''}    </div>` +
+        (comp.avatar ? '' : '\n    <!-- 提示：请把头像 / 配图地址换成你自己的链接 -->')
+    }
+    case 'forum': {
+      const username = comp.username || '楼主'
+      const avatar = comp.avatar || 'https://via.placeholder.com/72'
+      const time = comp.time || '发表于 2026-08-19 02:00'
+      const replies = Array.isArray(comp.replies)
+        ? comp.replies.filter((r) => r && (r.text || '').trim())
+        : []
+      const replyHtml = replies
+        .map(
+          (r, i) =>
+            `      <div class="forum-reply">
+        <div class="forum-reply-head">
+          <span class="forum-reply-user">${i + 1}楼 · ${escapeHTML(r.user || '')}</span>
+          <span class="forum-reply-time">${escapeHTML(r.time || '')}</span>
+        </div>
+        <div class="forum-reply-text">${toHTMLText(r.text)}</div>
+      </div>`
+        )
+        .join('\n')
+      return `    <div class="forum-post">
+      <div class="forum-head">
+        <img class="forum-avatar" src="${escapeHTML(avatar)}" alt="avatar" />
+        <div class="forum-userbox">
+          <div class="forum-username">${escapeHTML(username)}</div>
+          <div class="forum-time">${escapeHTML(time)}</div>
+        </div>
+        <span class="forum-floor">楼主</span>
+      </div>
+      <div class="forum-title">${toHTMLText(comp.title || '')}</div>
+      <div class="forum-content">${toHTMLText(comp.content || '')}</div>
+      <div class="forum-replies">
+${replyHtml}
+      </div>
+    </div>` +
+        (comp.avatar ? '' : '\n    <!-- 提示：请把头像地址换成你自己的链接 -->')
+    }
+    case 'chat': {      const name = comp.name || '测试'
       const status = comp.status || 'Online'
       const avatar = comp.avatar || 'https://via.placeholder.com/100'
       const time = comp.time || '今天 18:51'
