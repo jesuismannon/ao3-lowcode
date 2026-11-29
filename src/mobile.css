@@ -24,10 +24,13 @@
 }
 .m-home-brand { font-size: 15px; font-weight: 700; letter-spacing: .5px; }
 .m-home-head { padding: 30px 24px 18px; }
+.m-eyebrow { font-size: 11px; letter-spacing: 2px; color: #df2836; font-weight: 700; }
 .m-home-head h1 {
-  font-size: 27px; line-height: 1.35; font-weight: 700; letter-spacing: -.5px;
+  font-size: 30px; line-height: 1.25; font-weight: 700; letter-spacing: -.8px;
+  margin-top: 10px; font-family: Georgia, "Songti SC", serif;
 }
-.m-home-head p { margin-top: 10px; font-size: 13px; color: #8a8a8a; }
+.m-home-head h1 em { font-style: italic; color: #df2836; }
+.m-desc { margin-top: 12px; font-size: 12px; color: #8a8a8a; line-height: 1.7; }
 .m-primary {
   margin-top: 20px; width: 100%; height: 46px; border: none; border-radius: 12px;
   background: #df2836; color: #fff; font-size: 15px; font-weight: 600;
@@ -51,12 +54,20 @@
 }
 .m-ex-card:active { transform: scale(.98); }
 .m-ex-thumb {
-  width: 100%; height: 110px; overflow: hidden; border-radius: 10px;
-  background: linear-gradient(145deg, #faf9f6 0%, #f0eee9 100%);
-  display: flex; align-items: center; justify-content: center;
-  margin-bottom: 10px;
+  width: 100%; height: 120px; overflow: hidden; border-radius: 10px;
+  background: #faf9f6; position: relative; margin-bottom: 10px;
 }
-.m-ex-glyph { font-size: 48px; line-height: 1; }
+.m-ex-thumb .ex-demo {
+  position: absolute !important; left: 0 !important; top: 0 !important;
+  width: 420px !important; margin: 0 !important; padding: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+}
+.m-ex-thumb .ex-demo::after { display: none !important; }
+.m-ex-thumb .ex-demo-inner {
+  width: 420px !important;
+  transform: scale(.28) !important;
+  transform-origin: top left !important;
+}
 .m-ex-name { font-size: 14px; font-weight: 700; color: #1f1f1f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .m-ex-sub { font-size: 11px; color: #9a9a9a; margin-top: 4px; line-height: 1.4; height: 30px; overflow: hidden; }
 .m-home-foot { text-align: center; font-size: 11px; color: #b0b0b0; margin-top: 28px; }

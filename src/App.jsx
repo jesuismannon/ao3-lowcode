@@ -1421,15 +1421,19 @@ function MobileHome({ onOpenExample, onStartBlank }) {
         <span className="m-home-brand">ao代码编辑</span>
       </div>
       <div className="m-home-head">
-        <h1>把喜欢的故事<br />做成好看的样式</h1>
-        <p>选一个示例开始，或从空白创作</p>
+        <p className="m-eyebrow">AO3 WORKSKIN STUDIO</p>
+        <h1>Designing artifacts<br />that <em>feel alive.</em></h1>
+        <p className="m-desc">
+          把文字、信封、聊天窗和游戏对话，像搭积木一样拼起来。<br />
+          不用懂代码，拖一拖、改一改，就能生成 AO3 可用的 HTML 与 Workskin。
+        </p>
         <button className="m-primary" onClick={onStartBlank}>开始创作 ↗</button>
       </div>
       <div className="m-examples-title">示例模板 <span>{EXAMPLES.length} 个</span></div>
       <div className="m-examples-grid">
         {EXAMPLES.map((ex) => (
           <button key={ex.id} className="m-ex-card" onClick={() => onOpenExample(ex)}>
-            <div className="m-ex-thumb"><span className="m-ex-glyph">{ex.glyph}</span></div>
+            <div className="m-ex-thumb"><ExampleDemo ex={ex} /></div>
             <div className="m-ex-name">{ex.title}</div>
             <div className="m-ex-sub">{ex.subtitle}</div>
           </button>
