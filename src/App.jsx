@@ -526,13 +526,11 @@ function MomentsEditor({ comp, onUpdate }) {
               placeholder="回复人"
               onChange={(e) => setReply(i, { who: e.target.value })}
             />
-            <input
-              className="chat-msg-input"
-              type="text"
+            <GrowInput className="chat-msg-input"
               value={r.text || ''}
               placeholder="回复内容"
               onChange={(e) => setReply(i, { text: e.target.value })}
-            />
+             />
             <button type="button" className="btn" title="上移" onClick={() => moveReply(i, -1)}>↑</button>
             <button type="button" className="btn" title="下移" onClick={() => moveReply(i, 1)}>↓</button>
             <button type="button" className="btn danger" title="删除" onClick={() => removeReply(i)}>✕</button>
@@ -603,14 +601,12 @@ function ForumEditor({ comp, onUpdate }) {
         </label>
       </div>
       <div style={{ marginTop: 6 }}>
-        <input
-          className="chat-msg-input"
+        <GrowInput className="chat-msg-input"
           style={{ width: '100%' }}
-          type="text"
           value={comp.title || ''}
           placeholder="帖子标题，如：【讨论】来聊聊…"
           onChange={(e) => set({ title: e.target.value })}
-        />
+         />
         <GrowInput className="chat-msg-input"
           style={{ width: '100%', minHeight: 48, marginTop: 6 }}
           value={comp.content || ''}
@@ -637,13 +633,11 @@ function ForumEditor({ comp, onUpdate }) {
               placeholder="时间"
               onChange={(e) => setReply(i, { time: e.target.value })}
             />
-            <input
-              className="chat-msg-input"
-              type="text"
+            <GrowInput className="chat-msg-input"
               value={r.text || ''}
               placeholder="回复内容"
               onChange={(e) => setReply(i, { text: e.target.value })}
-            />
+             />
             <button type="button" className="btn" title="上移" onClick={() => moveReply(i, -1)}>↑</button>
             <button type="button" className="btn" title="下移" onClick={() => moveReply(i, 1)}>↓</button>
             <button type="button" className="btn danger" title="删除" onClick={() => removeReply(i)}>✕</button>
@@ -740,7 +734,7 @@ function PrinterEditor({ comp, onUpdate }) {
       <div style={{ marginTop: 6 }}>
         {rows.map((r, i) => (
           <div key={i} className="chat-msg-row">
-            <input className="chat-msg-input" type="text" value={r.label || ''} placeholder="项目（如 08:14 💤 睡眠记录）" onChange={(e) => setRow(i, { label: e.target.value })} />
+            <GrowInput className="chat-msg-input" value={r.label || ''} placeholder="项目（如 08:14 💤 睡眠记录）" onChange={(e) => setRow(i, { label: e.target.value })}  />
             <input className="chat-msg-sub" type="text" value={r.amount || ''} placeholder="数值" onChange={(e) => setRow(i, { amount: e.target.value })} />
             <button type="button" className="btn" title="上移" onClick={() => moveRow(i, -1)}>↑</button>
             <button type="button" className="btn" title="下移" onClick={() => moveRow(i, 1)}>↓</button>
@@ -767,9 +761,7 @@ function NewspaperEditor({ comp, onUpdate }) {
     <div style={{ marginTop: 6 }}>
       {list.map((v, i) => (
         <div key={i} className="chat-msg-row">
-          <input
-            className="chat-msg-input"
-            type="text"
+          <GrowInput className="chat-msg-input"
             value={v || ''}
             placeholder={placeholder}
             onChange={(e) => {
@@ -777,7 +769,7 @@ function NewspaperEditor({ comp, onUpdate }) {
               next[i] = e.target.value
               set({ [key]: next })
             }}
-          />
+           />
           <button type="button" className="btn danger" title="删除" onClick={() => set({ [key]: list.filter((_, k) => k !== i) })}>✕</button>
         </div>
       ))}

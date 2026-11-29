@@ -221,3 +221,34 @@
   #preview .chat-msg-row { display: block !important; margin-bottom: 10px; }
   #preview .chat-msg-row > .grow-input { width: 100% !important; margin-bottom: 6px; }
 }
+
+/* 手机端子项编辑行：纵向卡片布局，不再横向挤 */
+@media (max-width: 767px) {
+  #preview .chat-msg-row {
+    display: block !important;
+    position: relative;
+    background: #fff;
+    border: 1px solid #e6e6e6;
+    border-radius: 12px;
+    padding: 12px 12px 8px;
+    margin: 0 0 12px;
+  }
+  #preview .chat-msg-row > select,
+  #preview .chat-msg-row > input,
+  #preview .chat-msg-row > .grow-input {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 0 8px !important;
+    height: auto;
+  }
+  /* 删除按钮固定右上角，上移/下移已隐藏 */
+  #preview .chat-msg-row > button.danger {
+    position: absolute !important;
+    top: 8px !important;
+    right: 8px !important;
+    margin: 0 !important;
+    padding: 3px 9px !important;
+  }
+  #preview .chat-msg-row > select { padding-right: 28px; }
+}
