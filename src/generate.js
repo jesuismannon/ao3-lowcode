@@ -900,7 +900,7 @@ const XMAS_CSS = {
   text-shadow: 0 2px 8px rgba(0,0,0,.4);`,
   '.xmas-script small': `  display: block; font-size: 12px; letter-spacing: 5px; color: #ecd6a4; margin-top: 2px;`,
   '.xmas-people': `  position: relative;
-  display: flex; align-items: flex-end; justify-content: center;
+  text-align: center;
   margin: 16px auto 0 auto;`,
   '.xmas-person': `  display: inline-block; text-align: center; margin: 0 16px;`,
   '.xmas-avatar': `  width: 58px; height: 58px; border-radius: 50%;
@@ -911,7 +911,7 @@ const XMAS_CSS = {
   display: block; margin: 0 auto; line-height: 58px; font-size: 26px;
   background: rgba(255,250,235,.85); border: 2px solid rgba(212,178,90,.6);`,
   '.xmas-name': `  font-size: 11px; color: #f7e6bd; margin-top: 4px; letter-spacing: 1px;`,
-  '.xmas-amp': `  font-family: Georgia, serif; font-size: 18px; color: #f0d9a4; align-self: center; margin: 0 0 12px 0;`,
+  '.xmas-amp': `  font-family: Georgia, serif; font-size: 18px; color: #f0d9a4; margin: 0 0 12px 0;`,
   '.xmas-cover-hint': `  position: relative; font-size: 10px; color: #f0d9a4;
   margin: 12px auto 2px auto; letter-spacing: 2px; text-align: center;`,
   '.xmas-card[open] summary': `  height: 34px; overflow: hidden;`,
