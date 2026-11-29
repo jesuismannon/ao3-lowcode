@@ -1414,6 +1414,12 @@ function Home({ onOpenExample, onStartBlank }) {
 /* ==================== 手机端布局 ==================== */
 // 手机端首页：规整示例网格（参考图1：卡片阵列，不乱放）
 function MobileHome({ onOpenExample, onStartBlank }) {
+  // 音乐卡片和贺卡卡片排最前
+  const first = ['music', 'xmas']
+  const examples = [
+    ...first.map((id) => EXAMPLES.find((e) => e.id === id)).filter(Boolean),
+    ...EXAMPLES.filter((e) => !first.includes(e.id)),
+  ]
   return (
     <div className="m-home">
       <div className="m-home-bar">
@@ -1431,7 +1437,7 @@ function MobileHome({ onOpenExample, onStartBlank }) {
       </div>
       <div className="m-examples-title">示例模板 <span>{EXAMPLES.length} 个</span></div>
       <div className="m-examples-grid">
-        {EXAMPLES.map((ex) => (
+        {examples.map((ex) => (
           <button key={ex.id} className="m-ex-card" onClick={() => onOpenExample(ex)}>
             <div className="m-ex-thumb"><ExampleDemo ex={ex} /></div>
             <div className="m-ex-name">{ex.title}</div>
