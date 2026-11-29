@@ -658,11 +658,12 @@ html, body, #root { height: 100%; }
   color: #df2836; cursor: default;
 }
 
-/* 第七张：圣诞贺卡（生活小票旁边，底部空位，不遮标题） */
+/* 第七张：圣诞贺卡（叠放在一封来信上方，左上角错落） */
 .oc-7 {
-  left: 25% !important; bottom: 4% !important; top: auto !important; right: auto !important;
+  left: 6% !important; top: 13% !important; bottom: auto !important; right: auto !important;
   width: 168px !important; height: 200px !important;
-  transform: rotate(7deg) !important;
+  transform: rotate(4deg) !important;
+  z-index: 6 !important;
 }
-.oc-7:hover { transform: rotate(7deg) translateY(-8px) scale(1.06) !important; z-index: 8; }
+.oc-7:hover { transform: rotate(4deg) translateY(-8px) scale(1.06) !important; z-index: 9 !important; }
 .oc-7 .ex-demo-inner { transform: scale(.23) !important; }
