@@ -1463,9 +1463,9 @@ function MobileEditor({
       <div className="m-topbar">
         <button className="m-back" onClick={onHome} title="返回首页">←</button>
         <span className="m-top-title">ao代码编辑</span>
-        <button className="m-top-btn" onClick={() => setSheetOpen(true)}>＋组件</button>
+        <button className="m-top-btn" onClick={() => setSheetOpen(true)}>添加组件</button>
         <button className="m-top-btn" onClick={() => setTab(tab === 'edit' ? 'code' : 'edit')}>
-          {tab === 'edit' ? '代码' : '编辑'}
+          {tab === 'edit' ? '浏览代码' : '返回编辑'}
         </button>
       </div>
 
@@ -1473,7 +1473,7 @@ function MobileEditor({
         <div className="m-edit-area">
           <div id="preview" className="m-edit-scroll" onClick={() => onSelect(null)}>
             {components.length === 0 && (
-              <div className="m-placeholder">点右上角「＋组件」添加内容</div>
+              <div className="m-placeholder">点「添加组件」开始创作</div>
             )}
             {components.map((c, i) => (
               <ComponentItem
