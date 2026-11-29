@@ -802,3 +802,17 @@ html, body, #root {
 /* 编辑器里的贺卡预览：保持封面完整可见（不压缩 summary），树动画播完停在终态 */
 .xmas-card.xmas-edit[open] summary { height: auto !important; }
 .xmas-card.xmas-edit[open] .xmas-cover { animation: none !important; opacity: 1 !important; transform: none !important; }
+
+/* 自动增高输入框（内容越多框越高，避免文字被挡） */
+.grow-input {
+  display: block; width: 100%;
+  background: #fff; border: 1px solid var(--border-strong);
+  border-radius: 8px; padding: 8px 10px;
+  font-family: inherit; font-size: 14px; line-height: 1.5;
+  color: var(--text); resize: none; overflow: hidden;
+  box-sizing: border-box; min-height: 36px;
+  transition: border-color .18s;
+}
+.grow-input:focus { outline: none; border-color: #df2836; }
+.grow-input::placeholder { color: #b5b5b5; }
+.comp-controls label > .grow-input { width: 100%; }

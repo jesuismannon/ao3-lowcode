@@ -133,6 +133,28 @@ function escapeHtml(s) {
 }
 
 // 内联可编辑文本：仅在挂载时写入初始值，之后不受 state 回写影响（避免光标跳动）
+// 自动增高输入框：内容越多越高，避免文字被挡住
+function GrowInput({ value = '', onChange, style, className, ...rest }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = Math.max(el.scrollHeight, 40) + 'px'
+  }, [value])
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      className={'grow-input' + (className ? ' ' + className : '')}
+      value={value}
+      onChange={onChange}
+      style={style}
+      {...rest}
+    />
+  )
+}
+
 function EditableText({ as = 'div', className, value, onChange }) {
   const ref = useRef(null)
   const mounted = useRef(false)
@@ -287,23 +309,23 @@ function ChatEditor({ comp, onUpdate }) {
       <div className="comp-controls">
         <label>
           名字{' '}
-          <input type="text" value={comp.name || ''} placeholder="测试" onChange={(e) => set({ name: e.target.value })} />
+          <GrowInput value={comp.name || ''} placeholder="测试" onChange={(e) => set({ name: e.target.value })}  />
         </label>
         <label>
           状态{' '}
-          <input type="text" value={comp.status || ''} placeholder="Online" onChange={(e) => set({ status: e.target.value })} />
+          <GrowInput value={comp.status || ''} placeholder="Online" onChange={(e) => set({ status: e.target.value })}  />
         </label>
         <label>
           头像URL{' '}
-          <input type="text" value={comp.avatar || ''} placeholder="https://…" onChange={(e) => set({ avatar: e.target.value })} />
+          <GrowInput value={comp.avatar || ''} placeholder="https://…" onChange={(e) => set({ avatar: e.target.value })}  />
         </label>
         <label>
           时间{' '}
-          <input type="text" value={comp.time || ''} placeholder="今天 18:51" onChange={(e) => set({ time: e.target.value })} />
+          <GrowInput value={comp.time || ''} placeholder="今天 18:51" onChange={(e) => set({ time: e.target.value })}  />
         </label>
         <label>
           输入框文字{' '}
-          <input type="text" value={comp.inputText || ''} placeholder="iMessage 信息" onChange={(e) => set({ inputText: e.target.value })} />
+          <GrowInput value={comp.inputText || ''} placeholder="iMessage 信息" onChange={(e) => set({ inputText: e.target.value })}  />
         </label>
       </div>
 
@@ -387,11 +409,11 @@ function GalgameEditor({ comp, onUpdate }) {
       <div className="comp-controls">
         <label>
           角色名{' '}
-          <input type="text" value={comp.name || ''} placeholder="名字依" onChange={(e) => set({ name: e.target.value })} />
+          <GrowInput value={comp.name || ''} placeholder="名字依" onChange={(e) => set({ name: e.target.value })}  />
         </label>
         <label>
           背景图URL{' '}
-          <input type="text" value={comp.bg || ''} placeholder="https://…" onChange={(e) => set({ bg: e.target.value })} />
+          <GrowInput value={comp.bg || ''} placeholder="https://…" onChange={(e) => set({ bg: e.target.value })}  />
         </label>
       </div>
 
@@ -467,23 +489,23 @@ function MomentsEditor({ comp, onUpdate }) {
       <div className="comp-controls">
         <label>
           名字{' '}
-          <input type="text" value={comp.name || ''} placeholder="林晚" onChange={(e) => set({ name: e.target.value })} />
+          <GrowInput value={comp.name || ''} placeholder="林晚" onChange={(e) => set({ name: e.target.value })}  />
         </label>
         <label>
           头像URL{' '}
-          <input type="text" value={comp.avatar || ''} placeholder="https://…" onChange={(e) => set({ avatar: e.target.value })} />
+          <GrowInput value={comp.avatar || ''} placeholder="https://…" onChange={(e) => set({ avatar: e.target.value })}  />
         </label>
         <label>
           时间{' '}
-          <input type="text" value={comp.time || ''} placeholder="昨天 14:32" onChange={(e) => set({ time: e.target.value })} />
+          <GrowInput value={comp.time || ''} placeholder="昨天 14:32" onChange={(e) => set({ time: e.target.value })}  />
         </label>
         <label>
           点赞数{' '}
-          <input type="text" value={comp.likes || ''} placeholder="12" onChange={(e) => set({ likes: e.target.value })} />
+          <GrowInput value={comp.likes || ''} placeholder="12" onChange={(e) => set({ likes: e.target.value })}  />
         </label>
         <label>
           配图URL{' '}
-          <input type="text" value={comp.photo || ''} placeholder="https://…（可空）" onChange={(e) => set({ photo: e.target.value })} />
+          <GrowInput value={comp.photo || ''} placeholder="https://…（可空）" onChange={(e) => set({ photo: e.target.value })}  />
         </label>
       </div>
       <div style={{ marginTop: 6 }}>
@@ -571,15 +593,15 @@ function ForumEditor({ comp, onUpdate }) {
       <div className="comp-controls">
         <label>
           用户名{' '}
-          <input type="text" value={comp.username || ''} placeholder="楼主ID" onChange={(e) => set({ username: e.target.value })} />
+          <GrowInput value={comp.username || ''} placeholder="楼主ID" onChange={(e) => set({ username: e.target.value })}  />
         </label>
         <label>
           头像URL{' '}
-          <input type="text" value={comp.avatar || ''} placeholder="https://…" onChange={(e) => set({ avatar: e.target.value })} />
+          <GrowInput value={comp.avatar || ''} placeholder="https://…" onChange={(e) => set({ avatar: e.target.value })}  />
         </label>
         <label>
           时间{' '}
-          <input type="text" value={comp.time || ''} placeholder="发表于 2026-08-19 02:00" onChange={(e) => set({ time: e.target.value })} />
+          <GrowInput value={comp.time || ''} placeholder="发表于 2026-08-19 02:00" onChange={(e) => set({ time: e.target.value })}  />
         </label>
       </div>
       <div style={{ marginTop: 6 }}>
@@ -704,19 +726,19 @@ function PrinterEditor({ comp, onUpdate }) {
       </div>
 
       <div className="comp-controls">
-        <label>日期 <input type="text" value={comp.dateTitle || ''} placeholder="8月20日 周四" onChange={(e) => set({ dateTitle: e.target.value })} /></label>
-        <label>年份 <input type="text" value={comp.dateSub || ''} placeholder="2026年" onChange={(e) => set({ dateSub: e.target.value })} /></label>
-        <label>右上标签 <input type="text" value={comp.rightLabel || ''} placeholder="记录" onChange={(e) => set({ rightLabel: e.target.value })} /></label>
-        <label>计数 <input type="text" value={comp.count || ''} placeholder="2" onChange={(e) => set({ count: e.target.value })} /></label>
-        <label>状态提示 <input type="text" value={comp.statusText || ''} placeholder="点击为你打印小票..." onChange={(e) => set({ statusText: e.target.value })} /></label>
+        <label>日期 <GrowInput value={comp.dateTitle || ''} placeholder="8月20日 周四" onChange={(e) => set({ dateTitle: e.target.value })}  /></label>
+        <label>年份 <GrowInput value={comp.dateSub || ''} placeholder="2026年" onChange={(e) => set({ dateSub: e.target.value })}  /></label>
+        <label>右上标签 <GrowInput value={comp.rightLabel || ''} placeholder="记录" onChange={(e) => set({ rightLabel: e.target.value })}  /></label>
+        <label>计数 <GrowInput value={comp.count || ''} placeholder="2" onChange={(e) => set({ count: e.target.value })}  /></label>
+        <label>状态提示 <GrowInput value={comp.statusText || ''} placeholder="点击为你打印小票..." onChange={(e) => set({ statusText: e.target.value })}  /></label>
       </div>
       <div className="comp-controls">
-        <label>小票标题 <input type="text" value={comp.receiptTitle || ''} placeholder="ANYLOG" onChange={(e) => set({ receiptTitle: e.target.value })} /></label>
-        <label>副标题 <input type="text" value={comp.receiptSubtitle || ''} placeholder="记录小票" onChange={(e) => set({ receiptSubtitle: e.target.value })} /></label>
-        <label>日期行 <input type="text" value={comp.dateRow || ''} placeholder="2026年8月20日 星期四" onChange={(e) => set({ dateRow: e.target.value })} /></label>
-        <label>合计 <input type="text" value={comp.total || ''} placeholder="2 条记录" onChange={(e) => set({ total: e.target.value })} /></label>
-        <label>条形码号 <input type="text" value={comp.barcodeNum || ''} placeholder="NO. 20260820" onChange={(e) => set({ barcodeNum: e.target.value })} /></label>
-        <label>页脚 <input type="text" value={comp.footer || ''} placeholder="* KEEP THIS RECEIPT ..." onChange={(e) => set({ footer: e.target.value })} /></label>
+        <label>小票标题 <GrowInput value={comp.receiptTitle || ''} placeholder="ANYLOG" onChange={(e) => set({ receiptTitle: e.target.value })}  /></label>
+        <label>副标题 <GrowInput value={comp.receiptSubtitle || ''} placeholder="记录小票" onChange={(e) => set({ receiptSubtitle: e.target.value })}  /></label>
+        <label>日期行 <GrowInput value={comp.dateRow || ''} placeholder="2026年8月20日 星期四" onChange={(e) => set({ dateRow: e.target.value })}  /></label>
+        <label>合计 <GrowInput value={comp.total || ''} placeholder="2 条记录" onChange={(e) => set({ total: e.target.value })}  /></label>
+        <label>条形码号 <GrowInput value={comp.barcodeNum || ''} placeholder="NO. 20260820" onChange={(e) => set({ barcodeNum: e.target.value })}  /></label>
+        <label>页脚 <GrowInput value={comp.footer || ''} placeholder="* KEEP THIS RECEIPT ..." onChange={(e) => set({ footer: e.target.value })}  /></label>
       </div>
       <div style={{ marginTop: 6 }}>
         {rows.map((r, i) => (
@@ -794,15 +816,15 @@ function NewspaperEditor({ comp, onUpdate }) {
       </div>
 
       <div className="comp-controls">
-        <label>报头 <input type="text" value={comp.headTitle || ''} placeholder="東岸上流週報" onChange={(e) => set({ headTitle: e.target.value })} /></label>
-        <label>主标题 <input type="text" value={comp.mainTitle || ''} placeholder="主标题" onChange={(e) => set({ mainTitle: e.target.value })} /></label>
-        <label>副标题 <input type="text" value={comp.subTitle || ''} placeholder="副标题" onChange={(e) => set({ subTitle: e.target.value })} /></label>
-        <label>撰稿 <input type="text" value={comp.metaLeft || ''} placeholder="特約撰稿：…" onChange={(e) => set({ metaLeft: e.target.value })} /></label>
-        <label>日期 <input type="text" value={comp.metaRight || ''} placeholder="2026年8月18日" onChange={(e) => set({ metaRight: e.target.value })} /></label>
+        <label>报头 <GrowInput value={comp.headTitle || ''} placeholder="東岸上流週報" onChange={(e) => set({ headTitle: e.target.value })}  /></label>
+        <label>主标题 <GrowInput value={comp.mainTitle || ''} placeholder="主标题" onChange={(e) => set({ mainTitle: e.target.value })}  /></label>
+        <label>副标题 <GrowInput value={comp.subTitle || ''} placeholder="副标题" onChange={(e) => set({ subTitle: e.target.value })}  /></label>
+        <label>撰稿 <GrowInput value={comp.metaLeft || ''} placeholder="特約撰稿：…" onChange={(e) => set({ metaLeft: e.target.value })}  /></label>
+        <label>日期 <GrowInput value={comp.metaRight || ''} placeholder="2026年8月18日" onChange={(e) => set({ metaRight: e.target.value })}  /></label>
       </div>
       <div className="comp-controls">
-        <label>图片地址 <input type="text" value={comp.imgSrc || ''} placeholder="https://…（可空）" onChange={(e) => set({ imgSrc: e.target.value })} /></label>
-        <label>图片说明 <input type="text" value={comp.imgCaption || ''} placeholder="图注（可空）" onChange={(e) => set({ imgCaption: e.target.value })} /></label>
+        <label>图片地址 <GrowInput value={comp.imgSrc || ''} placeholder="https://…（可空）" onChange={(e) => set({ imgSrc: e.target.value })}  /></label>
+        <label>图片说明 <GrowInput value={comp.imgCaption || ''} placeholder="图注（可空）" onChange={(e) => set({ imgCaption: e.target.value })}  /></label>
       </div>
       <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-2)' }}>报头栏标签（带底色）：</div>
       {editList('barTags', barTags, '如 VOL. CXIV')}
@@ -917,17 +939,17 @@ function XmasEditor({ comp, onUpdate }) {
       </details>
 
       <div className="comp-controls">
-        <label>信纸顶部小字 <input type="text" value={comp.paperTop || ''} placeholder="Last time I saw you…" onChange={(e) => set({ paperTop: e.target.value })} /></label>
-        <label>信纸底部小字 <input type="text" value={comp.paperBottom || ''} placeholder="Figure 2. at Moscow…" onChange={(e) => set({ paperBottom: e.target.value })} /></label>
-        <label>手写标题上行 <input type="text" value={comp.scriptTop || ''} placeholder="Merry" onChange={(e) => set({ scriptTop: e.target.value })} /></label>
-        <label>手写标题下行 <input type="text" value={comp.scriptBottom || ''} placeholder="Christmas" onChange={(e) => set({ scriptBottom: e.target.value })} /></label>
-        <label>左名字 <input type="text" value={comp.personAName || ''} placeholder="风筝" onChange={(e) => set({ personAName: e.target.value })} /></label>
-        <label>左头像URL <input type="text" value={comp.personAAvatar || ''} placeholder="https://…" onChange={(e) => set({ personAAvatar: e.target.value })} /></label>
-        <label>右名字 <input type="text" value={comp.personBName || ''} placeholder="三月鲤" onChange={(e) => set({ personBName: e.target.value })} /></label>
-        <label>右头像URL <input type="text" value={comp.personBAvatar || ''} placeholder="https://…" onChange={(e) => set({ personBAvatar: e.target.value })} /></label>
-        <label>封面提示 <input type="text" value={comp.coverHint || ''} placeholder="点击打开贺卡 ✦" onChange={(e) => set({ coverHint: e.target.value })} /></label>
-        <label>内页标题 <input type="text" value={comp.insideTitle || ''} placeholder="圣诞快乐" onChange={(e) => set({ insideTitle: e.target.value })} /></label>
-        <label>落款 <input type="text" value={comp.sign || ''} placeholder="— from yn —" onChange={(e) => set({ sign: e.target.value })} /></label>
+        <label>信纸顶部小字 <GrowInput value={comp.paperTop || ''} placeholder="Last time I saw you…" onChange={(e) => set({ paperTop: e.target.value })}  /></label>
+        <label>信纸底部小字 <GrowInput value={comp.paperBottom || ''} placeholder="Figure 2. at Moscow…" onChange={(e) => set({ paperBottom: e.target.value })}  /></label>
+        <label>手写标题上行 <GrowInput value={comp.scriptTop || ''} placeholder="Merry" onChange={(e) => set({ scriptTop: e.target.value })}  /></label>
+        <label>手写标题下行 <GrowInput value={comp.scriptBottom || ''} placeholder="Christmas" onChange={(e) => set({ scriptBottom: e.target.value })}  /></label>
+        <label>左名字 <GrowInput value={comp.personAName || ''} placeholder="风筝" onChange={(e) => set({ personAName: e.target.value })}  /></label>
+        <label>左头像URL <GrowInput value={comp.personAAvatar || ''} placeholder="https://…" onChange={(e) => set({ personAAvatar: e.target.value })}  /></label>
+        <label>右名字 <GrowInput value={comp.personBName || ''} placeholder="三月鲤" onChange={(e) => set({ personBName: e.target.value })}  /></label>
+        <label>右头像URL <GrowInput value={comp.personBAvatar || ''} placeholder="https://…" onChange={(e) => set({ personBAvatar: e.target.value })}  /></label>
+        <label>封面提示 <GrowInput value={comp.coverHint || ''} placeholder="点击打开贺卡 ✦" onChange={(e) => set({ coverHint: e.target.value })}  /></label>
+        <label>内页标题 <GrowInput value={comp.insideTitle || ''} placeholder="圣诞快乐" onChange={(e) => set({ insideTitle: e.target.value })}  /></label>
+        <label>落款 <GrowInput value={comp.sign || ''} placeholder="— from yn —" onChange={(e) => set({ sign: e.target.value })}  /></label>
       </div>
       <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-2)' }}>内页祝福文字：</div>
       {paras.map((p, i) => (
@@ -1045,12 +1067,11 @@ function ComponentItem({
           <div className="comp-controls">
             <label>
               图片地址{' '}
-              <input
-                type="text"
+              <GrowInput
                 value={comp.src}
                 placeholder="https://..."
                 onChange={(e) => onUpdate(comp.id, { src: e.target.value })}
-              />
+               />
             </label>
             <label>
               宽度{' '}
@@ -1091,19 +1112,19 @@ function ComponentItem({
           <div className="comp-controls">
             <label>
               封面地址{' '}
-              <input type="text" value={comp.cover} placeholder="https://.../cover.jpg" onChange={(e) => onUpdate(comp.id, { cover: e.target.value })} />
+              <GrowInput value={comp.cover} placeholder="https://.../cover.jpg" onChange={(e) => onUpdate(comp.id, { cover: e.target.value })}  />
             </label>
             <label>
               标题{' '}
-              <input type="text" value={comp.title} placeholder="歌曲名" onChange={(e) => onUpdate(comp.id, { title: e.target.value })} />
+              <GrowInput value={comp.title} placeholder="歌曲名" onChange={(e) => onUpdate(comp.id, { title: e.target.value })}  />
             </label>
             <label>
               艺术家{' '}
-              <input type="text" value={comp.artist} placeholder="歌手" onChange={(e) => onUpdate(comp.id, { artist: e.target.value })} />
+              <GrowInput value={comp.artist} placeholder="歌手" onChange={(e) => onUpdate(comp.id, { artist: e.target.value })}  />
             </label>
             <label>
               音频地址{' '}
-              <input type="text" value={comp.src} placeholder="https://.../music.mp3" onChange={(e) => onUpdate(comp.id, { src: e.target.value })} />
+              <GrowInput value={comp.src} placeholder="https://.../music.mp3" onChange={(e) => onUpdate(comp.id, { src: e.target.value })}  />
             </label>
           </div>
           <p className="media-tip">
