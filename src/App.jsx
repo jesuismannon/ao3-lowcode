@@ -1434,7 +1434,7 @@ function MobileEditor({
 
       {tab === 'edit' ? (
         <div className="m-edit-area">
-          <div className="m-edit-scroll" onClick={() => onSelect(null)}>
+          <div id="preview" className="m-edit-scroll" onClick={() => onSelect(null)}>
             {components.length === 0 && (
               <div className="m-placeholder">点右上角「＋组件」添加内容</div>
             )}
