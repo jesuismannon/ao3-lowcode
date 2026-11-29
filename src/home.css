@@ -657,3 +657,12 @@ html, body, #root { height: 100%; }
   font-size: 22px; font-weight: 700; letter-spacing: 1px;
   color: #df2836; cursor: default;
 }
+
+/* 第七张：圣诞贺卡（顶部中间空位，小巧错落） */
+.oc-7 {
+  left: 44% !important; top: -3% !important; right: auto !important; bottom: auto !important;
+  width: 126px !important; height: 152px !important;
+  transform: rotate(4deg) !important;
+}
+.oc-7:hover { transform: rotate(4deg) translateY(-8px) scale(1.06) !important; z-index: 8; }
+.oc-7 .ex-demo-inner { transform: scale(.17) !important; }

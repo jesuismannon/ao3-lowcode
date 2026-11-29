@@ -1331,6 +1331,7 @@ function Home({ onOpenExample, onStartBlank }) {
     { ids: 'galgame', pos: 'oc-4' },
     { ids: 'receipt', pos: 'oc-5' },
     { ids: 'moments', pos: 'oc-6' },
+    { ids: 'xmas', pos: 'oc-7' },
   ]
   return (
     <div className="home">
