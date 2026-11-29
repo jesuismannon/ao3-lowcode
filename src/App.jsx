@@ -1240,11 +1240,35 @@ function FormatToolbar({ comp, onUpdate }) {
 /* ---------- 右侧代码卡片 ---------- */
 function CodePanel({ html, css }) {
   const [copied, setCopied] = useState({})
+  const mark = (key, val) => {
+    setCopied((c) => ({ ...c, [key]: val }))
+    setTimeout(() => setCopied((c) => ({ ...c, [key]: false })), val === 'manual' ? 2500 : 1200)
+  }
+  // 三级回退：execCommand（移动端/微信最可靠）→ clipboard API → 选中提示手动复制
   const doCopy = (key, text) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied((c) => ({ ...c, [key]: true }))
-      setTimeout(() => setCopied((c) => ({ ...c, [key]: false })), 1200)
-    }).catch(() => {})
+    const el = document.getElementById(key === 'html' ? 'html-out' : 'css-out')
+    // 1) 同步 execCommand：必须在用户手势调用栈内，移动端最稳
+    try {
+      if (el) {
+        el.focus()
+        el.select()
+        if (el.setSelectionRange) el.setSelectionRange(0, text.length)
+      }
+      if (document.execCommand && document.execCommand('copy')) {
+        if (el && el.blur) el.blur()
+        mark(key, true)
+        return
+      }
+    } catch (e) { /* 降到下一级 */ }
+    // 2) 异步 clipboard API
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text)
+        .then(() => { if (el && el.blur) el.blur(); mark(key, true) })
+        .catch(() => mark(key, 'manual'))
+      return
+    }
+    // 3) 兜底：保持选中，提示手动复制
+    mark(key, 'manual')
   }
   return (
     <>
@@ -1252,7 +1276,7 @@ function CodePanel({ html, css }) {
         <h3>
           HTML 代码{' '}
           <button className="copy-btn" onClick={() => doCopy('html', html)}>
-            {copied.html ? '已复制 ✓' : '复制'}
+            {copied.html === true ? '已复制 ✓' : copied.html === 'manual' ? '已选中·长按复制' : '复制'}
           </button>
         </h3>
         <textarea id="html-out" readOnly value={html} />
@@ -1261,7 +1285,7 @@ function CodePanel({ html, css }) {
         <h3>
           Workskin 代码 (CSS){' '}
           <button className="copy-btn" onClick={() => doCopy('css', css)}>
-            {copied.css ? '已复制 ✓' : '复制'}
+            {copied.css === true ? '已复制 ✓' : copied.css === 'manual' ? '已选中·长按复制' : '复制'}
           </button>
         </h3>
         <textarea id="css-out" readOnly value={css} />
