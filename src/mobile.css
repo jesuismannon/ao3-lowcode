@@ -265,3 +265,9 @@
   #preview .comp-controls { font-size: 16px !important; }
   #preview p, #preview .tip { font-size: 15px !important; }
 }
+
+/* 兜底：手机端所有可聚焦元素字号 >=16px，避免 iOS/WebView 聚焦时自动放大页面 */
+@media (max-width: 767px) {
+  input, textarea, select { font-size: 16px !important; }
+  #code textarea { font-size: 13px !important; } /* 代码区只读展示，允许小字 */
+}
