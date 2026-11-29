@@ -756,38 +756,23 @@ const NEWSPAPER_CSS = {
   font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Source Han Serif TC", serif;`,
 }
 
-// 圣诞贺卡样式：<details> 点击展开。红绿双色 + CSS 花边 + CSS 旋转圣诞树 + 渐隐展开动画。
-// 注意：AO3 净化器会过滤 @keyframes/animation（动画在 AO3 失效但静态样式保留），
-// 在编辑器/首页预览里动画完整可见。不用 gap/object-fit/grid/position:fixed 等禁用属性。
+// 圣诞贺卡样式：<details> 点击展开。AO3 兼容：不用 @keyframes/animation/inset/pointer-events/transform/transition/gap/object-fit/grid/position:fixed。
 const XMAS_CSS = {
-  '@keyframes xmasSnowFall': `  from { transform: translateY(-16px) rotate(0deg); opacity: 0; }
-  15% { opacity: .95; }
-  to { transform: translateY(240px) rotate(240deg); opacity: 0; }`,
-  '@keyframes xmasTwinkle': `  0%, 100% { opacity: .35; transform: scale(.85) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1.15) rotate(8deg); }`,
-  '@keyframes xmasTreeSpin': `  0% { transform: rotateY(0deg) scale(.6); opacity: 0; }
-  60% { transform: rotateY(280deg) scale(1.06); opacity: 1; }
-  100% { transform: rotateY(360deg) scale(1); opacity: 1; }`,
-  '@keyframes xmasTextIn': `  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }`,
-  '@keyframes xmasCoverOut': `  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(.94); }`,
   '.xmas-card': `  position: relative;
   width: 420px;
   margin: 30px auto;
   cursor: pointer;
   text-align: center;`,
-  // 四边扇贝花边（用四个独立 span，互不干扰）
   '.xmas-card summary': `  list-style: none;
   display: block;`,
   '.xmas-card summary::-webkit-details-marker': `  display: none;`,
-  // 信纸外壳（米灰纸质 + 上下手写小字）
+  // 信纸外壳（米色纸质）
   '.xmas-paper': `  position: relative;
   background-color: #e8e1d2;
   background-image: linear-gradient(160deg, #f0e9da 0%, #e3dbc9 100%);
   padding: 22px 26px 26px 26px;
   border-radius: 4px;
-  box-shadow: inset 0 0 46px rgba(120,102,78,.22), 0 10px 26px rgba(60,55,45,.2);
+  box-shadow: 0 10px 26px rgba(60,55,45,.2);
   box-sizing: border-box;`,
   '.xmas-paper-note': `  font-family: "Segoe Script", "Bradley Hand", "Snell Roundhand", cursive;
   font-size: 12px; color: #6b665c; line-height: 1.8;
@@ -795,7 +780,7 @@ const XMAS_CSS = {
   '.xmas-paper-note2': `  font-family: "Segoe Script", "Bradley Hand", "Snell Roundhand", cursive;
   font-size: 11px; color: #7a746a; line-height: 1.9;
   text-align: center; margin-top: 14px; letter-spacing: .5px;`,
-  // 中间红绿卡（无边框，硬分色）
+  // 中间红卡
   '.xmas-cover': `  position: relative;
   border-radius: 3px;
   background-color: #932a2a;
@@ -807,44 +792,39 @@ const XMAS_CSS = {
   box-shadow: 0 4px 14px rgba(50,20,25,.22);
   box-sizing: border-box;
   overflow: hidden;
-  padding: 18px 18px 16px 18px;
-  transition: opacity .5s ease, transform .5s ease;
-  transform-origin: center center;`,
-  // 红卡内飘落雪花
-  '.xmas-snows': `  position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2;`,
-  '.xmas-snow': `  position: absolute; top: -14px;
-  color: rgba(255,255,255,.85);
-  font-size: 11px;
-  text-shadow: 0 0 5px rgba(255,255,255,.5);
-  animation: xmasSnowFall linear infinite;`,
-  '.xmas-snow:nth-child(1)': `  left: 6%; animation-duration: 8s; animation-delay: 0s; font-size: 16px;`,
-  '.xmas-snow:nth-child(2)': `  left: 18%; animation-duration: 10s; animation-delay: 1.5s; font-size: 20px;`,
-  '.xmas-snow:nth-child(3)': `  left: 30%; animation-duration: 7s; animation-delay: 3s; font-size: 14px;`,
-  '.xmas-snow:nth-child(4)': `  left: 44%; animation-duration: 9s; animation-delay: 0.8s; font-size: 18px;`,
-  '.xmas-snow:nth-child(5)': `  left: 58%; animation-duration: 8.5s; animation-delay: 2.4s; font-size: 15px;`,
-  '.xmas-snow:nth-child(6)': `  left: 72%; animation-duration: 7.5s; animation-delay: 4s; font-size: 22px;`,
-  '.xmas-snow:nth-child(7)': `  left: 86%; animation-duration: 9.5s; animation-delay: 1.2s; font-size: 13px;`,
-  '.xmas-snow:nth-child(8)': `  left: 94%; animation-duration: 8s; animation-delay: 3.6s; font-size: 17px;`,
-  '.xmas-snow:nth-child(9)': `  left: 12%; animation-duration: 10.5s; animation-delay: 2s; font-size: 19px;`,
-  '.xmas-snow:nth-child(10)': `  left: 24%; animation-duration: 7.2s; animation-delay: 0.5s; font-size: 15px;`,
-  '.xmas-snow:nth-child(11)': `  left: 38%; animation-duration: 9.2s; animation-delay: 2.8s; font-size: 21px;`,
-  '.xmas-snow:nth-child(12)': `  left: 52%; animation-duration: 8.8s; animation-delay: 4.4s; font-size: 14px;`,
-  '.xmas-snow:nth-child(13)': `  left: 66%; animation-duration: 7.8s; animation-delay: 1.8s; font-size: 18px;`,
-  '.xmas-snow:nth-child(14)': `  left: 80%; animation-duration: 10.2s; animation-delay: 3.2s; font-size: 16px;`,
+  padding: 18px 18px 16px 18px;`,
   '.xmas-cover::before': `  content: "";
-  position: absolute; inset: 5px;
+  position: absolute; top: 5px; right: 5px; bottom: 5px; left: 5px;
   border: 1px solid rgba(216,180,98,.8);
-  pointer-events: none;
   z-index: 6;`,
+  // 静态飘雪：每片固定在不同位置/高度（AO3 无动画）
+  '.xmas-snows': `  position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; z-index: 2;`,
+  '.xmas-snow': `  position: absolute;
+  color: rgba(255,255,255,.85);
+  text-shadow: 0 0 5px rgba(255,255,255,.5);`,
+  '.xmas-snow:nth-child(1)': `  left: 6%; top: 12%; font-size: 16px;`,
+  '.xmas-snow:nth-child(2)': `  left: 18%; top: 42%; font-size: 20px;`,
+  '.xmas-snow:nth-child(3)': `  left: 30%; top: 70%; font-size: 14px;`,
+  '.xmas-snow:nth-child(4)': `  left: 44%; top: 22%; font-size: 18px;`,
+  '.xmas-snow:nth-child(5)': `  left: 58%; top: 58%; font-size: 15px;`,
+  '.xmas-snow:nth-child(6)': `  left: 72%; top: 35%; font-size: 22px;`,
+  '.xmas-snow:nth-child(7)': `  left: 86%; top: 78%; font-size: 13px;`,
+  '.xmas-snow:nth-child(8)': `  left: 94%; top: 18%; font-size: 17px;`,
+  '.xmas-snow:nth-child(9)': `  left: 12%; top: 88%; font-size: 19px;`,
+  '.xmas-snow:nth-child(10)': `  left: 24%; top: 55%; font-size: 15px;`,
+  '.xmas-snow:nth-child(11)': `  left: 38%; top: 8%; font-size: 21px;`,
+  '.xmas-snow:nth-child(12)': `  left: 52%; top: 82%; font-size: 14px;`,
+  '.xmas-snow:nth-child(13)': `  left: 66%; top: 48%; font-size: 18px;`,
+  '.xmas-snow:nth-child(14)': `  left: 80%; top: 62%; font-size: 16px;`,
   // 四角金星
   '.xmas-corner-star': `  position: absolute; color: rgba(232,198,116,.95);
-  font-size: 10px; line-height: 1; pointer-events: none; z-index: 7;
+  font-size: 10px; line-height: 1; z-index: 7;
   text-shadow: 0 0 4px rgba(232,198,116,.6);`,
   '.xmas-corner-star.st-tl': `  left: 9px; top: 9px;`,
   '.xmas-corner-star.st-tr': `  right: 9px; top: 9px;`,
   '.xmas-corner-star.st-bl': `  left: 9px; bottom: 9px;`,
   '.xmas-corner-star.st-br': `  right: 9px; bottom: 9px;`,
-  // 玻璃球：球形玻璃 + 球内雪景 + 底座 + 蝴蝶结（纯 CSS）
+  // 玻璃球（纯 CSS，静态）
   '.xmas-globe-wrap': `  position: relative;
   width: 200px; height: 210px;
   margin: 0 auto;
@@ -861,23 +841,18 @@ const XMAS_CSS = {
     radial-gradient(ellipse at 50% 100%, rgba(190,205,240,.55) 0%, transparent 45%),
     linear-gradient(180deg, #1b2447 0%, #2b3768 38%, #3f5088 62%, #6a7aa8 82%, #93a2c4 100%);
   border: 2px solid rgba(255,255,255,.85);
-  box-shadow: inset -10px -12px 24px rgba(20,30,60,.4), inset 8px 8px 20px rgba(255,255,255,.35), 0 10px 22px rgba(40,20,20,.25);
+  box-shadow: 0 10px 22px rgba(40,20,20,.25);
   overflow: hidden;
   box-sizing: border-box;`,
   '.xmas-globe::before': `  content: "";
   position: absolute; left: 20px; top: 18px;
   width: 52px; height: 30px;
   border-top: 5px solid rgba(255,255,255,.75);
-  border-radius: 50%;
-  transform: rotate(-28deg);
-  pointer-events: none;`,
-  // 球内雪地
+  border-radius: 50%;`,
   '.xmas-globe-snowground': `  position: absolute; left: -10%; right: -10%; bottom: -14px;
   height: 56px; border-radius: 50%;
   background-color: #f2f6ff;
-  background-image: linear-gradient(180deg, #e8eeff 0%, #ffffff 60%);
-  box-shadow: 0 -3px 10px rgba(190,210,250,.55);`,
-  // 球内圣诞树
+  background-image: linear-gradient(180deg, #e8eeff 0%, #ffffff 60%);`,
   '.xmas-globe-tree': `  position: absolute; left: 50%; bottom: 28px;
   width: 64px; height: 82px; margin-left: -32px;
   z-index: 2;`,
@@ -893,40 +868,31 @@ const XMAS_CSS = {
   width: 0; height: 0;
   border-left: 20px solid transparent; border-right: 20px solid transparent;
   border-bottom: 26px solid #3a8358;`,
-  '.xmas-globe-sparks': `  position: absolute; inset: 0; pointer-events: none; z-index: 5;`,
-  // 球内多颗四角闪光星（漂浮 + 呼吸闪烁）
-  '.xmas-globe-spark': `  position: absolute;
-  color: #ffeaa0;
-  line-height: 1;
-  z-index: 5;
-  text-shadow: 0 0 6px rgba(255,235,170,.9), 0 0 14px rgba(255,220,140,.55);
-  animation: xmasTwinkle 2.6s ease-in-out infinite;`,
-  '.xmas-globe-spark:nth-child(1)': `  left: 46%; top: 26%; font-size: 15px; animation-delay: 0s;`,
-  '.xmas-globe-spark:nth-child(2)': `  left: 24%; top: 18%; font-size: 8px;  animation-delay: .7s;`,
-  '.xmas-globe-spark:nth-child(3)': `  left: 68%; top: 34%; font-size: 9px;  animation-delay: 1.3s;`,
-  '.xmas-globe-spark:nth-child(4)': `  left: 34%; top: 46%; font-size: 6px;  animation-delay: 1.9s;`,
-  '.xmas-globe-spark:nth-child(5)': `  left: 78%; top: 16%; font-size: 7px;  animation-delay: .4s;`,
-  '.xmas-globe-spark:nth-child(6)': `  left: 56%; top: 12%; font-size: 6px;  animation-delay: 1.6s;`,
-  '.xmas-globe-spark:nth-child(7)': `  left: 16%; top: 40%; font-size: 7px;  animation-delay: 2.1s;`,
-  '.xmas-globe-gifts': `  position: absolute; left: 20px; bottom: 22px;
-  font-size: 20px; z-index: 3;`,
-  '.xmas-globe-gifts-r': `  position: absolute; right: 18px; bottom: 22px;
-  font-size: 17px; z-index: 3;`,
-  // 球内飘雪
-  '.xmas-globe-flakes': `  position: absolute; inset: 0; overflow: hidden; border-radius: 50%; pointer-events: none; z-index: 4;`,
-  '.xmas-globe-flake': `  position: absolute; top: -10px; color: rgba(255,255,255,.95);
-  font-size: 10px; animation: xmasSnowFall linear infinite;`,
-  '.xmas-globe-flake:nth-child(1)': `  left: 12%; animation-duration: 5s; animation-delay: 0s; font-size: 9px;`,
-  '.xmas-globe-flake:nth-child(2)': `  left: 26%; animation-duration: 6.5s; animation-delay: 1.2s; font-size: 7px;`,
-  '.xmas-globe-flake:nth-child(3)': `  left: 44%; animation-duration: 5.5s; animation-delay: 2s; font-size: 8px;`,
-  '.xmas-globe-flake:nth-child(4)': `  left: 58%; animation-duration: 7s; animation-delay: 0.7s; font-size: 6px;`,
-  '.xmas-globe-flake:nth-child(5)': `  left: 70%; animation-duration: 6s; animation-delay: 2.6s; font-size: 10px;`,
-  '.xmas-globe-flake:nth-child(6)': `  left: 86%; animation-duration: 8s; animation-delay: 1.6s; font-size: 7px;`,
-  '.xmas-globe-flake:nth-child(7)': `  left: 20%; animation-duration: 5.8s; animation-delay: 0.4s; font-size: 9px;`,
-  '.xmas-globe-flake:nth-child(8)': `  left: 50%; animation-duration: 7.5s; animation-delay: 2.2s; font-size: 6px;`,
-  '.xmas-globe-flake:nth-child(9)': `  left: 76%; animation-duration: 6.2s; animation-delay: 1s; font-size: 8px;`,
-  '.xmas-globe-flake:nth-child(10)': `  left: 36%; animation-duration: 7.2s; animation-delay: 0.3s; font-size: 7px;`,
-  // 手写标题 + 双人头像（窗下）
+  '.xmas-globe-sparks': `  position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 5;`,
+  '.xmas-globe-spark': `  position: absolute; color: #ffeaa0; line-height: 1; z-index: 5;
+  text-shadow: 0 0 6px rgba(255,235,170,.9), 0 0 14px rgba(255,220,140,.55);`,
+  '.xmas-globe-spark:nth-child(1)': `  left: 46%; top: 26%; font-size: 15px;`,
+  '.xmas-globe-spark:nth-child(2)': `  left: 24%; top: 18%; font-size: 8px;`,
+  '.xmas-globe-spark:nth-child(3)': `  left: 68%; top: 34%; font-size: 9px;`,
+  '.xmas-globe-spark:nth-child(4)': `  left: 34%; top: 46%; font-size: 6px;`,
+  '.xmas-globe-spark:nth-child(5)': `  left: 78%; top: 16%; font-size: 7px;`,
+  '.xmas-globe-spark:nth-child(6)': `  left: 56%; top: 12%; font-size: 6px;`,
+  '.xmas-globe-spark:nth-child(7)': `  left: 16%; top: 40%; font-size: 7px;`,
+  '.xmas-globe-gifts': `  position: absolute; left: 20px; bottom: 22px; font-size: 20px; z-index: 3;`,
+  '.xmas-globe-gifts-r': `  position: absolute; right: 18px; bottom: 22px; font-size: 17px; z-index: 3;`,
+  '.xmas-globe-flakes': `  position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; border-radius: 50%; z-index: 4;`,
+  '.xmas-globe-flake': `  position: absolute; color: rgba(255,255,255,.95); font-size: 9px;`,
+  '.xmas-globe-flake:nth-child(1)': `  left: 12%; top: 14%; font-size: 9px;`,
+  '.xmas-globe-flake:nth-child(2)': `  left: 26%; top: 46%; font-size: 7px;`,
+  '.xmas-globe-flake:nth-child(3)': `  left: 44%; top: 24%; font-size: 8px;`,
+  '.xmas-globe-flake:nth-child(4)': `  left: 58%; top: 66%; font-size: 6px;`,
+  '.xmas-globe-flake:nth-child(5)': `  left: 70%; top: 34%; font-size: 10px;`,
+  '.xmas-globe-flake:nth-child(6)': `  left: 86%; top: 56%; font-size: 7px;`,
+  '.xmas-globe-flake:nth-child(7)': `  left: 20%; top: 78%; font-size: 9px;`,
+  '.xmas-globe-flake:nth-child(8)': `  left: 50%; top: 52%; font-size: 6px;`,
+  '.xmas-globe-flake:nth-child(9)': `  left: 76%; top: 20%; font-size: 8px;`,
+  '.xmas-globe-flake:nth-child(10)': `  left: 36%; top: 84%; font-size: 7px;`,
+  // 手写标题 + 双人头像
   '.xmas-script': `  position: relative;
   font-family: "Segoe Script", "Brush Script MT", "Snell Roundhand", "Apple Chancery", cursive;
   font-size: 25px; font-style: italic; text-align: center;
@@ -942,15 +908,13 @@ const XMAS_CSS = {
   border: 2px solid rgba(255,250,235,.95);
   box-shadow: 0 0 0 2px rgba(212,178,90,.6), 0 6px 14px rgba(0,0,0,.35);`,
   '.xmas-avatar-fallback': `  width: 58px; height: 58px; border-radius: 50%;
-  display: block; margin: 0 auto; line-height: 52px; font-size: 26px;
+  display: block; margin: 0 auto; line-height: 58px; font-size: 26px;
   background: rgba(255,250,235,.85); border: 2px solid rgba(212,178,90,.6);`,
   '.xmas-name': `  font-size: 11px; color: #f7e6bd; margin-top: 4px; letter-spacing: 1px;`,
   '.xmas-amp': `  font-family: Georgia, serif; font-size: 18px; color: #f0d9a4; align-self: center; margin: 0 0 12px 0;`,
   '.xmas-cover-hint': `  position: relative; font-size: 10px; color: #f0d9a4;
   margin: 12px auto 2px auto; letter-spacing: 2px; text-align: center;`,
-  // 点击后封面渐隐（不再 rotateX 翻转）
-  '.xmas-card[open] .xmas-cover': `  animation: xmasCoverOut .5s ease forwards;`,
-  '.xmas-card[open] summary': `  height: 34px; overflow: hidden; transition: height .5s ease;`,
+  '.xmas-card[open] summary': `  height: 34px; overflow: hidden;`,
   // 内页：暖色纸
   '.xmas-inside': `  position: relative;
   background-color: #e9e7e1;
@@ -966,10 +930,9 @@ const XMAS_CSS = {
   '.xmas-inside::before': `  content: "❄";
   position: absolute; top: 12px; right: 18px;
   color: #c19a58; font-size: 16px; opacity: .6;`,
-  // CSS 画的旋转圣诞树
+  // CSS 静态圣诞树
   '.xmas-tree-stage': `  height: 118px; margin: 4px auto 14px auto;`,
-  '.xmas-tree': `  position: relative; width: 96px; height: 112px; margin: 0 auto;
-  animation: xmasTreeSpin 2.2s cubic-bezier(.2,.8,.2,1) .35s both;`,
+  '.xmas-tree': `  position: relative; width: 96px; height: 112px; margin: 0 auto;`,
   '.xmas-tree-l1': `  position: absolute; left: 3px; bottom: 10px;
   border-left: 45px solid transparent; border-right: 45px solid transparent;
   border-bottom: 44px solid #2e7d4f;`,
@@ -986,15 +949,12 @@ const XMAS_CSS = {
   '.xmas-tree-balls': `  position: absolute; left: 47px; top: 34px;
   width: 5px; height: 5px; border-radius: 50%;
   background-color: #e34b4b;
-  box-shadow: -14px 14px 0 #e8c24e, 13px 18px 0 #4b8fe3, -8px 34px 0 #b05bc4, 9px 40px 0 #e34b4b, -1px 54px 0 #e8c24e;`,
+  box-shadow: -14px 14px 0 #e8c24e, 13px 18px 0 #b05bc4, -8px 34px 0 #b05bc4, 9px 40px 0 #e34b4b, -1px 54px 0 #e8c24e;`,
   '.xmas-inside-title': `  font-size: 19px; font-weight: bold;
-  color: #8a1f2c; letter-spacing: 1px; margin-bottom: 14px;
-  animation: xmasTextIn .6s ease 1.5s both;`,
-  '.xmas-inside-text': `  font-size: 13px; line-height: 1.95; text-align: left; color: #4a4038;
-  animation: xmasTextIn .6s ease 1.9s both;`,
+  color: #8a1f2c; letter-spacing: 1px; margin-bottom: 14px;`,
+  '.xmas-inside-text': `  font-size: 13px; line-height: 1.95; text-align: left; color: #4a4038;`,
   '.xmas-inside-text p': `  margin: 0 0 9px 0;`,
-  '.xmas-inside-sign': `  font-size: 12px; color: #7a746a; text-align: right; margin-top: 16px;
-  animation: xmasTextIn .6s ease 2.3s both;`,
+  '.xmas-inside-sign': `  font-size: 12px; color: #7a746a; text-align: right; margin-top: 16px;`,
 }
 
 // 各类型的基础样式（不含字号/颜色，那两个由组件状态覆盖）
