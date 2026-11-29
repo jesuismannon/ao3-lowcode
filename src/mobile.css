@@ -23,7 +23,7 @@
   font-weight: 700; font-size: 17px;
 }
 .m-home-brand { font-size: 15px; font-weight: 700; letter-spacing: .5px; }
-.m-home-head { padding: 46px 24px 18px; }
+.m-home-head { padding: 76px 24px 18px; }
 .m-eyebrow { font-size: 11px; letter-spacing: 2px; color: #df2836; font-weight: 700; }
 .m-home-head h1 {
   font-size: 30px; line-height: 1.25; font-weight: 700; letter-spacing: -.8px;
@@ -75,8 +75,8 @@
 /* ---------- 手机端编辑器 ---------- */
 .m-editor { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 .m-topbar {
-  height: 54px; flex: none; display: flex; align-items: center; gap: 8px;
-  padding: 0 14px; border-bottom: 1px solid rgba(0,0,0,.07);
+  min-height: 54px; flex: none; display: flex; align-items: center; gap: 8px;
+  padding: 48px 14px 8px; border-bottom: 1px solid rgba(0,0,0,.07);
   background: rgba(255,255,255,.9); backdrop-filter: blur(14px);
 }
 .m-back {
