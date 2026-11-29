@@ -141,8 +141,8 @@
   .sparkle-layer, .sparkle-trail { display: none !important; }
 }
 
-/* 贺卡宽度 420px 在窄屏上缩放适配，避免右侧被裁 */
+/* 窄屏整体缩放：组件固定宽度约 420px+，用 zoom 等比缩小（zoom 会同时缩放布局占位，不会横向溢出） */
 @media (max-width: 767px) {
-  #preview .xmas-card { transform: scale(.78); transform-origin: top center; margin: 8px auto !important; }
-  #preview .xmas-card.xmas-edit { transform: scale(.78); }
+  #preview { zoom: .72; }
+  #preview .xmas-card { transform: none !important; }
 }
