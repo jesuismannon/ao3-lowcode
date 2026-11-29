@@ -337,12 +337,11 @@ function ChatEditor({ comp, onUpdate }) {
               <option value="left">◀ 左</option>
               <option value="right">右 ▶</option>
             </select>
-            <textarea
-              className="chat-msg-input"
+            <GrowInput className="chat-msg-input"
               value={m.text || ''}
               placeholder="消息内容"
               onChange={(e) => setMsg(i, { text: e.target.value })}
-            />
+             />
             <input
               className="chat-msg-sub"
               type="text"
@@ -421,12 +420,11 @@ function GalgameEditor({ comp, onUpdate }) {
       <div style={{ marginTop: 6 }}>
         {lines.map((t, i) => (
           <div key={i} className="chat-msg-row">
-            <textarea
-              className="chat-msg-input"
+            <GrowInput className="chat-msg-input"
               value={t}
               placeholder={'第' + (i + 1) + '句台词'}
               onChange={(e) => setLine(i, e.target.value)}
-            />
+             />
             <button type="button" className="btn" title="上移" onClick={() => moveLine(i, -1)}>↑</button>
             <button type="button" className="btn" title="下移" onClick={() => moveLine(i, 1)}>↓</button>
             <button type="button" className="btn danger" title="删除" onClick={() => removeLine(i)}>✕</button>
@@ -510,13 +508,12 @@ function MomentsEditor({ comp, onUpdate }) {
         </label>
       </div>
       <div style={{ marginTop: 6 }}>
-        <textarea
-          className="chat-msg-input"
+        <GrowInput className="chat-msg-input"
           style={{ width: '100%', minHeight: 48 }}
           value={comp.text || ''}
           placeholder="朋友圈正文…"
           onChange={(e) => set({ text: e.target.value })}
-        />
+         />
       </div>
       <div style={{ marginTop: 6 }}>
         {replies.map((r, i) => (
@@ -614,13 +611,12 @@ function ForumEditor({ comp, onUpdate }) {
           placeholder="帖子标题，如：【讨论】来聊聊…"
           onChange={(e) => set({ title: e.target.value })}
         />
-        <textarea
-          className="chat-msg-input"
+        <GrowInput className="chat-msg-input"
           style={{ width: '100%', minHeight: 48, marginTop: 6 }}
           value={comp.content || ''}
           placeholder="帖子正文…"
           onChange={(e) => set({ content: e.target.value })}
-        />
+         />
       </div>
       <div style={{ marginTop: 6 }}>
         {replies.map((r, i) => (
@@ -834,8 +830,7 @@ function NewspaperEditor({ comp, onUpdate }) {
       <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-2)' }}>正文段落：</div>
       {paras.map((p, i) => (
         <div key={i} className="chat-msg-row">
-          <textarea
-            className="chat-msg-input"
+          <GrowInput className="chat-msg-input"
             value={p || ''}
             placeholder="段落正文"
             onChange={(e) => {
@@ -843,7 +838,7 @@ function NewspaperEditor({ comp, onUpdate }) {
               next[i] = e.target.value
               set({ paragraphs: next })
             }}
-          />
+           />
           <button type="button" className="btn" title="上移" onClick={() => {
             if (i === 0) return
             const next = [...paras]
@@ -955,8 +950,7 @@ function XmasEditor({ comp, onUpdate }) {
       <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-2)' }}>内页祝福文字：</div>
       {paras.map((p, i) => (
         <div key={i} className="chat-msg-row">
-          <textarea
-            className="chat-msg-input"
+          <GrowInput className="chat-msg-input"
             value={p || ''}
             placeholder="写一句祝福…"
             onChange={(e) => {
@@ -964,7 +958,7 @@ function XmasEditor({ comp, onUpdate }) {
               next[i] = e.target.value
               set({ paragraphs: next })
             }}
-          />
+           />
           <button type="button" className="btn" title="上移" onClick={() => {
             if (i === 0) return
             const next = [...paras]; [next[i - 1], next[i]] = [next[i], next[i - 1]]

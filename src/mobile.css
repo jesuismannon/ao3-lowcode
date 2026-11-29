@@ -203,3 +203,21 @@
   #preview .comp-controls label > select,
   #preview .comp-controls label > input { width: 100% !important; min-width: 0 !important; }
 }
+
+/* chat-msg-input 也统一为自动增高白色输入框（覆盖下划线样式） */
+@media (max-width: 767px) {
+  #preview textarea.chat-msg-input,
+  #preview textarea.grow-input {
+    background: #fff !important;
+    border: 1px solid #d9d9d9 !important;
+    border-radius: 8px !important;
+    padding: 9px 11px !important;
+    font-size: 15px !important;
+    min-height: 40px !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    resize: none !important;
+  }
+  #preview .chat-msg-row { display: block !important; margin-bottom: 10px; }
+  #preview .chat-msg-row > .grow-input { width: 100% !important; margin-bottom: 6px; }
+}
