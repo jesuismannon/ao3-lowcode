@@ -660,7 +660,7 @@ html, body, #root { height: 100%; }
 
 /* 第七张：圣诞贺卡（叠放在一封来信上方，左上角错落） */
 .oc-7 {
-  left: 6% !important; top: 13% !important; bottom: auto !important; right: auto !important;
+  left: 15% !important; top: -1% !important; bottom: auto !important; right: auto !important;
   width: 168px !important; height: 200px !important;
   transform: rotate(4deg) !important;
   z-index: 6 !important;
