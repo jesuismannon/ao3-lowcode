@@ -843,7 +843,10 @@ const XMAS_CSS = {
   border: 2px solid rgba(255,255,255,.85);
   box-shadow: 0 10px 22px rgba(40,20,20,.25);
   overflow: hidden;
-  box-sizing: border-box;`,
+  box-sizing: border-box;
+  transition: transform .55s ease, box-shadow .55s ease;`,
+  '.xmas-cover:hover .xmas-globe': `  transform: scale(1.05);
+  box-shadow: 0 16px 30px rgba(40,20,20,.38);`,
   '.xmas-globe::before': `  content: "";
   position: absolute; left: 20px; top: 18px;
   width: 52px; height: 30px;
@@ -906,7 +909,9 @@ const XMAS_CSS = {
   '.xmas-avatar': `  width: 58px; height: 58px; border-radius: 50%;
   display: block; margin: 0 auto;
   border: 2px solid rgba(255,250,235,.95);
-  box-shadow: 0 0 0 2px rgba(212,178,90,.6), 0 6px 14px rgba(0,0,0,.35);`,
+  box-shadow: 0 0 0 2px rgba(212,178,90,.6), 0 6px 14px rgba(0,0,0,.35);
+  transition: transform .3s ease;`,
+  '.xmas-avatar:hover': `  transform: scale(1.12);`,
   '.xmas-avatar-fallback': `  width: 58px; height: 58px; border-radius: 50%;
   display: block; margin: 0 auto; line-height: 58px; font-size: 26px;
   background: rgba(255,250,235,.85); border: 2px solid rgba(212,178,90,.6);`,
@@ -914,7 +919,7 @@ const XMAS_CSS = {
   '.xmas-amp': `  font-family: Georgia, serif; font-size: 18px; color: #f0d9a4; margin: 0 0 12px 0;`,
   '.xmas-cover-hint': `  position: relative; font-size: 10px; color: #f0d9a4;
   margin: 12px auto 2px auto; letter-spacing: 2px; text-align: center;`,
-  '.xmas-card[open] summary': `  height: 34px; overflow: hidden;`,
+  '.xmas-card[open] summary': `  height: 34px; overflow: hidden; transition: height .5s ease;`,
   // 内页：暖色纸
   '.xmas-inside': `  position: relative;
   background-color: #e9e7e1;
@@ -926,7 +931,10 @@ const XMAS_CSS = {
   box-sizing: border-box;
   box-shadow: 0 10px 26px rgba(60,55,45,.18);
   color: #4a4038;
-  font-family: Georgia, "Songti SC", serif;`,
+  font-family: Georgia, "Songti SC", serif;
+  opacity: .55;
+  transition: opacity .6s ease;`,
+  '.xmas-card[open] .xmas-inside': `  opacity: 1;`,
   '.xmas-inside::before': `  content: "❄";
   position: absolute; top: 12px; right: 18px;
   color: #c19a58; font-size: 16px; opacity: .6;`,
