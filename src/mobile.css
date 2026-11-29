@@ -146,3 +146,32 @@
   #preview { zoom: .72; }
   #preview .xmas-card { transform: none !important; }
 }
+
+/* 手机端：去掉上移/下移按钮（不需要排序交互），所有输入框改白色标准样式 */
+@media (max-width: 767px) {
+  #preview button[title="上移"],
+  #preview button[title="下移"] { display: none !important; }
+  #preview .comp-controls label {
+    border-bottom: none !important;
+    padding: 8px 0 !important;
+  }
+  #preview .comp-controls label > input[type="text"],
+  #preview .comp-controls label > input[type="number"],
+  #preview .comp-controls label > select,
+  #preview input[type="text"],
+  #preview input[type="number"],
+  #preview textarea,
+  #preview select {
+    background: #fff !important;
+    border: 1px solid #d9d9d9 !important;
+    border-radius: 8px !important;
+    padding: 9px 11px !important;
+    box-shadow: none !important;
+    outline: none !important;
+    font-size: 15px !important;
+    min-height: 40px;
+  }
+  #preview .comp-controls label > input:hover,
+  #preview .comp-controls label > input:focus { border-color: #df2836 !important; }
+  #preview textarea { line-height: 1.5 !important; }
+}
