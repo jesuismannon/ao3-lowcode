@@ -233,13 +233,33 @@ textarea { resize: vertical; font-family: inherit; }
 .ws-item [contenteditable] { outline: none; min-height: 1.2em; }
 .ws-item [contenteditable]:focus { background: rgba(0,0,0,.035); border-radius: 4px; }
 
-/* 组件下方控件条 */
+/* 组件下方控件条：行式下划线输入（标签在左、值在右、每行细线分隔） */
 .comp-controls {
-  margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(0,0,0,.12);
-  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  margin-top: 10px; padding-top: 2px;
+  border-top: 1px solid rgba(0,0,0,.1);
+  display: flex; flex-direction: column;
   font-size: 12px; color: var(--text-2);
 }
-.comp-controls label { display: inline-flex; align-items: center; gap: 4px; }
+.comp-controls label {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 7px 2px; border-bottom: 1px solid rgba(0,0,0,.07);
+}
+.comp-controls label:last-child { border-bottom: none; }
+.comp-controls label > input[type="text"],
+.comp-controls label > input[type="number"] {
+  flex: 0 1 62%; min-width: 0; text-align: right;
+  border: none; border-radius: 0; background: transparent;
+  padding: 2px 0; color: var(--text); font-size: 12px;
+  border-bottom: 1px solid transparent;
+}
+.comp-controls label > input:hover { border-bottom-color: rgba(0,0,0,.18); }
+.comp-controls label > input:focus {
+  border-bottom-color: var(--accent); box-shadow: none; outline: none;
+}
+.comp-controls label > select {
+  flex: 0 1 50%; border: none; background-color: transparent;
+  border-bottom: 1px solid rgba(0,0,0,.18); border-radius: 0;
+}
 
 .media-placeholder {
   padding: 22px; text-align: center; color: #b5b5b5; font-size: 13px;
@@ -258,21 +278,64 @@ textarea { resize: vertical; font-family: inherit; }
 .chat-msg-row input.chat-msg-sub { width: 110px; }
 .chat-msg-row .btn { padding: 3px 9px; }
 
-/* chat-msg-input / chat-msg-sub 独立使用（朋友圈/论坛体编辑器正文） */
+/* chat-msg-input / chat-msg-sub：行式下划线输入 */
 textarea.chat-msg-input, input.chat-msg-input, input.chat-msg-sub {
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  background: #fff;
-  padding: 4px 8px;
+  border: none;
+  border-bottom: 1px solid rgba(0,0,0,.18);
+  border-radius: 0;
+  background: transparent;
+  padding: 4px 2px;
   font-size: 12px;
   font-family: inherit;
   color: var(--text);
 }
 textarea.chat-msg-input:focus, input.chat-msg-input:focus, input.chat-msg-sub:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(0,0,0,.08);
+  border-bottom-color: var(--accent);
+  box-shadow: none;
   outline: none;
 }
+
+/* =========================================================
+   字号整体调大（编辑器界面）
+   ========================================================= */
+header .logo { font-size: 17px; }
+header .title { font-size: 18px; }
+header small { font-size: 13px; }
+
+#palette h2 { font-size: 14px; }
+.palette-cat-title { font-size: 12.5px; }
+.palette-item { font-size: 14px; padding: 11px 12px; }
+.palette-item .ico { font-size: 15px; }
+
+.canvas-bar .hint { font-size: 13px; }
+.format-bar .fmt-label, .format-bar label { font-size: 13px; }
+
+/* 通用控件 & 按钮 */
+input[type="text"], input[type="number"], input[type="search"], select, textarea { font-size: 14px; }
+.btn { font-size: 14px; }
+
+.placeholder { font-size: 16px; }
+.ws-item .del { font-size: 14px; }
+
+/* 组件下方行式输入 */
+.comp-controls { font-size: 14px; }
+.comp-controls label { padding: 9px 2px; }
+.comp-controls label > input[type="text"],
+.comp-controls label > input[type="number"] { font-size: 14px; }
+
+.media-placeholder { font-size: 14px; }
+.media-tip { font-size: 12.5px; }
+
+/* 逐条消息行 */
+.chat-msg-row { font-size: 13.5px; }
+textarea.chat-msg-input, input.chat-msg-input, input.chat-msg-sub { font-size: 13.5px; }
+.chat-msg-row .btn { font-size: 13px; }
+
+/* 右侧代码 */
+.code-card h3 { font-size: 14px; }
+.code-card textarea { font-size: 13px; }
+.copy-btn { font-size: 13px; }
+.tip { font-size: 13px; }
 
 /* ---------- 右侧代码 ---------- */
 #code {
@@ -313,3 +376,429 @@ textarea.chat-msg-input:focus, input.chat-msg-input:focus, input.chat-msg-sub:fo
   #code { width: 320px; }
   #palette { width: 190px; }
 }
+
+/* =========================================================
+   字体：秀丽衬线（宋体 / 明朝体风格） + 组件库简洁行列表
+   ========================================================= */
+:root {
+  --font-serif: "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif CJK SC",
+    "Noto Serif SC", "SimSun", "PMingLiU", "Yu Mincho", Georgia, serif;
+}
+/* 全站换成秀丽衬线字体；代码区保留等宽 */
+body, .home, button, input, select, textarea {
+  font-family: var(--font-serif);
+}
+.code-card textarea, .tip code, pre, code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+
+/* 组件库：去掉卡片感，改成极简文字行（左侧小图标 + 文字 + 细线分隔） */
+#palette { padding: 14px 14px; }
+#palette h2 {
+  font-family: var(--font-serif); font-weight: 600; letter-spacing: 2px;
+  font-size: 14px; color: var(--text); border-bottom: 1px solid var(--border);
+  padding-bottom: 10px; margin-bottom: 16px;
+}
+.palette-cat-title {
+  font-size: 12px; letter-spacing: 2px; color: var(--text-3);
+  margin: 16px 2px 6px; font-weight: 400;
+}
+.palette-item {
+  border: none; border-radius: 0; background: transparent;
+  padding: 8px 4px; margin-bottom: 0;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+  gap: 12px; font-size: 14px; color: var(--text);
+  transition: background .15s, padding-left .15s;
+}
+.palette-item:hover {
+  border-color: rgba(0,0,0,.06); background: rgba(0,0,0,.03);
+  transform: none; box-shadow: none; padding-left: 10px;
+}
+.palette-item .ico {
+  width: auto; height: auto; background: transparent; border: none;
+  border-radius: 0; font-size: 15px; font-weight: 400; color: var(--text-2);
+  min-width: 20px; text-align: center;
+}
+
+/* =========================================================
+   三栏面板：纯白 / 方正 / 细线分隔（WorkBuddy 风格）
+   ========================================================= */
+html, body, #root { background: #fafafa; }
+body { background: #fafafa; }
+
+header {
+  background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none;
+  border-bottom: 1px solid #ececec;
+}
+main { gap: 0; padding: 0; }
+
+#palette, #canvas, #code {
+  background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none;
+  border: none; border-radius: 0; box-shadow: none;
+}
+#palette { border-right: 1px solid #ececec; }
+#code { border-left: 1px solid #ececec; }
+.canvas-bar { background: #fff; border-bottom: 1px solid #f0f0f0; }
+.format-bar { background: #fff; box-shadow: none; border: 1px solid #e8e8e8; }
+#preview { background: #fff; border: 1px solid #eaeaea; box-shadow: none; }
+.code-card { background: #fff; border: 1px solid #ececec; }
+.code-card h3 { background: #fafafa; }
+.code-card textarea { background: #fff; }
+
+/* =========================================================
+   左栏加宽 / 画布组件卡片化 / 代码栏收起按钮
+   ========================================================= */
+#palette { width: 260px; }
+
+/* 画布里的每个组件：白底细边框卡片，更清晰 */
+.ws-item {
+  border: 1px solid #ededed !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.03);
+  padding: 14px 16px;
+  margin: 14px 0;
+}
+.ws-item:hover { border-color: #d8d8d8 !important; background: #fff !important; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.ws-item.selected {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(0,0,0,.08);
+}
+#preview { background: #fbfbfb; padding: 22px 26px; }
+
+/* 代码栏收起按钮 */
+.code-collapse {
+  display: block; width: 100%; text-align: right;
+  border: none; background: transparent; cursor: pointer;
+  font-family: var(--font-serif); font-size: 12px; color: var(--text-3);
+  padding: 0 0 8px;
+}
+.code-collapse:hover { color: var(--text); }
+
+/* =========================================================
+   画布组件卡片：深灰描边 + 白色画布背景
+   ========================================================= */
+#preview { background: #ffffff !important; }
+.ws-item {
+  border: 2px solid #4a4a4a !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06) !important;
+  padding: 16px 18px;
+}
+.ws-item:hover { border-color: #2b2b2b !important; }
+.ws-item.selected { border-color: #111111 !important; box-shadow: 0 0 0 3px rgba(0,0,0,.12) !important; }
+
+/* 画布组件卡片：整体浅灰填充 + 细浅灰边框（覆盖上一版深灰边框） */
+#preview { background: #ffffff !important; }
+.ws-item {
+  border: 1px solid #e2e2e2 !important;
+  border-radius: 14px !important;
+  background: #f4f4f4 !important;
+  box-shadow: none !important;
+  padding: 16px 18px;
+}
+.ws-item:hover { border-color: #d4d4d4 !important; background: #f0f0f0 !important; }
+.ws-item.selected {
+  border-color: #111111 !important;
+  background: #f4f4f4 !important;
+  box-shadow: 0 0 0 2px rgba(0,0,0,.1) !important;
+}
+
+/* =========================================================
+   左栏品牌头部 + 组件列表（GodlyDesign 风格：加粗/加大/宽松/选中灰底）
+   ========================================================= */
+.app > header { display: none !important; }
+.app { padding-top: 0; }
+#palette { width: 276px; padding: 18px 16px; }
+
+.palette-brand {
+  display: flex; align-items: center; gap: 10px;
+  padding-bottom: 20px; margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.palette-brand .back-home { flex-shrink: 0; }
+.palette-brand .home-logo {
+  width: 32px; height: 32px; border-radius: 9px; background: var(--accent);
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; letter-spacing: .5px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.25); flex-shrink: 0;
+}
+.palette-brand-name {
+  font-family: var(--font-serif); font-size: 17px; font-weight: 700;
+  letter-spacing: .5px; color: var(--text); white-space: nowrap;
+}
+
+/* 组件项：更大更粗更宽松，选中灰底 */
+#palette .palette-cat-title {
+  font-family: var(--font-serif); font-size: 12px; letter-spacing: 1px;
+  color: var(--text-3); margin: 18px 4px 8px;
+}
+#palette .palette-item {
+  font-family: var(--font-serif);
+  font-size: 15px; font-weight: 500;
+  padding: 11px 14px; margin-bottom: 3px;
+  border: none; border-radius: 10px;
+  border-bottom: none;
+  gap: 14px; color: var(--text-2);
+}
+#palette .palette-item .ico {
+  font-size: 18px; min-width: 24px; color: var(--text-2); font-weight: 400;
+}
+#palette .palette-item:hover {
+  background: #f2f2f2; border-radius: 10px; padding-left: 14px;
+  color: var(--text);
+}
+/* 第一个组件项淡灰底高亮（模仿 Trending 选中态） */
+#palette .palette-cat:first-child .palette-item:first-child {
+  background: #f0f0f0; color: var(--text); font-weight: 700; border-radius: 10px;
+}
+
+/* =========================================================
+   去掉 ao 图标 + 组件字体加粗圆润
+   ========================================================= */
+.palette-brand .home-logo { display: none !important; }
+
+/* 圆润字体：苹方/圆体优先，字形更饱满圆润 */
+#palette .palette-item,
+#palette .palette-item .ico {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Yuanti SC", "Noto Sans CJK SC", var(--font-serif), sans-serif !important;
+}
+#palette .palette-item {
+  font-weight: 700 !important;
+  font-size: 15px;
+  letter-spacing: .5px;
+}
+#palette .palette-item .ico { font-weight: 700 !important; }
+.palette-brand-name { font-weight: 700; }
+
+/* =========================================================
+   左栏对齐 GodlyDesign 参考：常规项细字灰色，选中项灰底加粗
+   ========================================================= */
+#palette .palette-item {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Yuanti SC", var(--font-serif), sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 15px;
+  color: #6b6b6b !important;
+  letter-spacing: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+#palette .palette-item .ico {
+  font-weight: 400 !important;
+  font-size: 17px;
+  color: #6b6b6b !important;
+  opacity: .85;
+}
+#palette .palette-item:hover {
+  color: #2b2b2b !important;
+  background: #f4f4f4;
+}
+#palette .palette-item:hover .ico { color: #2b2b2b !important; }
+/* 选中/首项：灰底加粗黑字（Trending 效果） */
+#palette .palette-cat:first-child .palette-item:first-child {
+  background: #efefef !important;
+  color: #111111 !important;
+  font-weight: 700 !important;
+  border-radius: 10px;
+}
+#palette .palette-cat:first-child .palette-item:first-child .ico {
+  color: #111111 !important; font-weight: 700 !important;
+}
+#palette .palette-cat-title {
+  font-family: "PingFang SC", "Microsoft YaHei", var(--font-serif), sans-serif !important;
+  font-weight: 400 !important;
+  color: #a0a0a0 !important;
+}
+.palette-brand-name {
+  font-family: Georgia, "PingFang SC", var(--font-serif), serif !important;
+  font-size: 20px !important; font-weight: 700 !important;
+}
+
+/* =========================================================
+   代码收起/展开按钮放大
+   ========================================================= */
+.btn.code-open {
+  font-family: var(--font-serif);
+  font-size: 16px !important;
+  font-weight: 600;
+  padding: 8px 20px !important;
+  border: 1px solid #d9d9d9 !important;
+  border-radius: 8px !important;
+  color: var(--text);
+}
+.btn.code-open:hover { border-color: var(--accent); background: #fafafa; }
+.code-collapse {
+  font-size: 16px !important;
+  font-weight: 600;
+  padding: 6px 0 14px !important;
+}
+
+/* =========================================================
+   画布：右下角淡黄色渐变扩散（呼应首页光斑）
+   ========================================================= */
+#preview {
+  background:
+    radial-gradient(760px 520px at 108% 108%, rgba(238, 224, 178, .72) 0%, rgba(242, 232, 205, .38) 38%, rgba(250, 247, 238, 0) 72%),
+    #ffffff !important;
+}
+
+/* 撤销画布渐变：画布恢复白色；渐变移到网页背景 */
+#preview {
+  background: #ffffff !important;
+}
+
+/* 编辑页整个网页背景：淡黄色渐变（与首页一致） */
+html, body, #root {
+  background:
+    radial-gradient(900px 520px at 100% 108%, rgba(238, 224, 178, .55) 0%, rgba(242, 232, 205, .28) 40%, transparent 72%),
+    linear-gradient(160deg, #faf9f6 0%, #f3f1ea 100%) !important;
+}
+.app { background: transparent !important; }
+
+/* 让三栏面板半透明，透出网页背景的淡黄渐变；画布保持白色 */
+#palette, #canvas, #code { background: rgba(255,255,255,.55) !important; }
+.canvas-bar { background: rgba(255,255,255,.4) !important; }
+#preview { background: #ffffff !important; }
+
+/* =========================================================
+   编辑页背景 = 首页同款暖灰渐变；画布毛玻璃
+   ========================================================= */
+html, body, #root {
+  background:
+    radial-gradient(900px 500px at 12% 0%, rgba(0,0,0,.045), transparent 60%),
+    radial-gradient(700px 500px at 92% 22%, rgba(120,110,95,.09), transparent 60%),
+    linear-gradient(175deg, #faf9f6 0%, #f1efea 100%) !important;
+}
+.app { background: transparent !important; }
+#palette, #canvas, #code { background: rgba(255,255,255,.5) !important; }
+.canvas-bar { background: rgba(255,255,255,.35) !important; }
+
+/* 画布毛玻璃：半透明白 + 背景模糊 */
+#preview {
+  background: rgba(255,255,255,.55) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255,255,255,.7) !important;
+}
+
+/* =========================================================
+   网页背景加淡黄径向渐变（右下扩散，叠加在首页暖灰上）
+   ========================================================= */
+html, body, #root {
+  background:
+    radial-gradient(900px 560px at 100% 108%, rgba(238, 224, 178, .5) 0%, rgba(242, 232, 205, .24) 42%, transparent 72%),
+    radial-gradient(900px 500px at 12% 0%, rgba(0,0,0,.045), transparent 60%),
+    radial-gradient(700px 500px at 92% 22%, rgba(120,110,95,.09), transparent 60%),
+    linear-gradient(175deg, #faf9f6 0%, #f1efea 100%) !important;
+}
+/* 画布更实：提高不透明度、减弱模糊 */
+#preview {
+  background: rgba(255,255,255,.88) !important;
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+}
+
+/* =========================================================
+   滚动条：浅灰色
+   ========================================================= */
+* { scrollbar-width: thin; scrollbar-color: #d4d4d4 transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #d8d8d8;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: #c0c0c0; background-clip: padding-box; }
+
+/* =========================================================
+   组件库选中项：棕红色文字
+   ========================================================= */
+#palette .palette-cat:first-child .palette-item:first-child,
+#palette .palette-cat:first-child .palette-item:first-child .ico {
+  color: #8c4a3c !important;
+}
+
+/* 修正：用兄弟选择器命中分类标题后的第一个组件项（:first-child 命不中，因标题占了第一位） */
+#palette .palette-cat:first-child .palette-cat-title + .palette-item,
+#palette .palette-cat:first-child .palette-cat-title + .palette-item .ico {
+  background: #efefef !important;
+  color: #8c4a3c !important;
+  font-weight: 700 !important;
+  border-radius: 10px !important;
+}
+
+/* =========================================================
+   组件库：取消固定首项高亮，改为 hover 时棕红色
+   ========================================================= */
+/* 取消所有固定首项高亮（恢复成普通项） */
+#palette .palette-cat:first-child .palette-cat-title + .palette-item,
+#palette .palette-cat:first-child .palette-item:first-child {
+  background: transparent !important;
+  color: #6b6b6b !important;
+  font-weight: 400 !important;
+  border-radius: 10px !important;
+}
+#palette .palette-cat:first-child .palette-cat-title + .palette-item .ico,
+#palette .palette-cat:first-child .palette-item:first-child .ico {
+  color: #6b6b6b !important;
+  font-weight: 400 !important;
+}
+/* hover：文字 + 图标变棕红 */
+#palette .palette-item:hover,
+#palette .palette-item:hover .ico {
+  color: #8c4a3c !important;
+  background: #f4f0ed !important;
+  border-radius: 10px !important;
+}
+
+/* =========================================================
+   组件库 hover：正红文字 + 灰色背景（覆盖之前的棕红）
+   ========================================================= */
+#palette .palette-item:hover,
+#palette .palette-item:hover .ico {
+  color: #df2836 !important;
+  background: #f0f0f0 !important;
+}
+#palette .palette-item:hover .ico { background: transparent !important; }
+
+/* 组件库线性 SVG 图标 */
+#palette .palette-item .ico { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; }
+#palette .palette-item .ico svg { display: block; width: 20px; height: 20px; }
+
+/* 编辑器左栏品牌名改红 */
+.palette-brand-name { color: #df2836 !important; }
+
+/* 代码展开按钮改红 */
+.btn.code-open {
+  color: #df2836 !important;
+  border-color: #df2836 !important;
+}
+.btn.code-open:hover { background: #df2836 !important; color: #fff !important; border-color: #df2836 !important; }
+
+/* 代码展开按钮：实心红底白字，尺寸与清空画布一致 */
+.btn.code-open {
+  background: #df2836 !important;
+  color: #fff !important;
+  border-color: #df2836 !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  padding: 4px 14px !important;
+  border-radius: 6px !important;
+}
+.btn.code-open:hover { background: #c81e2a !important; border-color: #c81e2a !important; color: #fff !important; }
+
+/* 圣诞贺卡：封面图片 + 样式切换按钮 */
+.xmas-presets { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--text-2); }
+.xmas-presets .btn { padding: 4px 12px; font-size: 12px; }
+.xmas-presets .btn.primary { background: #df2836; border-color: #df2836; color: #fff; }
+
+/* 编辑器里的贺卡预览：保持封面完整可见（不压缩 summary），树动画播完停在终态 */
+.xmas-card.xmas-edit[open] summary { height: auto !important; }
+.xmas-card.xmas-edit[open] .xmas-cover { animation: none !important; opacity: 1 !important; transform: none !important; }
+
+/* 编辑器里的贺卡预览：保持封面完整可见（不压缩 summary），树动画播完停在终态 */
+.xmas-card.xmas-edit[open] summary { height: auto !important; }
+.xmas-card.xmas-edit[open] .xmas-cover { animation: none !important; opacity: 1 !important; transform: none !important; }

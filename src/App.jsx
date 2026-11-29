@@ -1,8 +1,109 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { PALETTE, PALETTE_CATS, DEFAULT_TEXT, STYLE_DEFAULTS, FONT_OPTIONS, generate } from './generate'
+import { EXAMPLES } from './examples'
+import ComponentIcon from './icons'
 
 let idCounter = 0
 const newId = () => ++idCounter
+
+// 构造一个组件的默认数据（组件库新增 & 示例库加载共用）
+function makeComponent(type, extra = {}) {
+  const style = STYLE_DEFAULTS[type] || {}
+  return {
+    id: newId(),
+    type,
+    text: DEFAULT_TEXT[type] || '',
+    fontSize: style.fontSize || '',
+    color: style.color || '#000000',
+    fontFamily: '',
+    src: '',
+    width: '',
+    cover: '',
+    title: type === 'music' ? 'Come Here' : '',
+    artist: type === 'music' ? 'Kath Bloom' : '',
+    variant: type === 'sticky' ? 'ruled' : '',
+    name: type === 'chat' ? '测试' : type === 'galgame' ? '名字依' : type === 'moments' ? '林晚' : '',
+    status: type === 'chat' ? 'Online' : '',
+    avatar: '',
+    time: type === 'chat' ? '今天 18:51' : type === 'moments' ? '昨天 14:32' : type === 'forum' ? '发表于 2026-08-19 02:00' : '',
+    inputText: type === 'chat' ? 'iMessage 信息' : '',
+    messages: type === 'chat'
+      ? [
+          { side: 'right', text: 'Pain endless rest.', sub: '已送达' },
+          { side: 'left', text: 'Forever happiness with you.' },
+          { side: 'left', text: '今晚一起去看烟花吗？' },
+          { side: 'right', text: '好啊，老地方见。', sub: '已送达' },
+        ]
+      : undefined,
+    bg: '',
+    lines: type === 'galgame'
+      ? ['「对话1」。', '「你一直用这种眼神看着我的话。」', '「哈哈！？」']
+      : undefined,
+    photo: '',
+    likes: type === 'moments' ? '12' : '',
+    username: type === 'forum' ? '楼主小号' : '',
+    content: type === 'forum' ? '如题，我先来：愿我能静下心来，平和地领略他人能力与心智。' : '',
+    replies: type === 'moments'
+      ? [{ who: '阿北', text: '好美！今天我也看到晚霞了' }, { who: '我', text: '哈哈下次一起看' }]
+      : type === 'forum'
+        ? [
+            { user: '路人甲', time: '02:05', text: '沙发！这句我也很喜欢。' },
+            { user: '路人乙', time: '02:10', text: '+1，同感。' },
+          ]
+        : undefined,
+    dateTitle: type === 'printer' ? '8月20日 周四' : '',
+    dateSub: type === 'printer' ? '2026年' : '',
+    rightLabel: type === 'printer' ? '记录' : '',
+    count: type === 'printer' ? '2' : '',
+    statusText: type === 'printer' ? '点击为你打印小票...' : '',
+    receiptTitle: type === 'printer' ? 'ANYLOG' : '',
+    receiptSubtitle: type === 'printer' ? '记录小票' : '',
+    dateRow: type === 'printer' ? '2026年8月20日 星期四' : '',
+    rows: type === 'printer'
+      ? [
+          { label: '00:00 ☀️ 日记', amount: '晴间多云 32℃' },
+          { label: '08:14 💤 睡眠记录', amount: '00:27-08:14' },
+        ]
+      : undefined,
+    total: type === 'printer' ? '2 条记录' : '',
+    barcodeNum: type === 'printer' ? 'NO. 20260820' : '',
+    footer: type === 'printer' ? '* KEEP THIS RECEIPT FOR YOUR MEMORY *' : '',
+    headTitle: type === 'newspaper' ? '東岸上流週報' : '',
+    barTags: type === 'newspaper' ? ['VOL. CXIV', 'NO. 32', 'NEW ENGLAND'] : undefined,
+    barPlain: type === 'newspaper' ? ['2026', '— 獨立 —'] : undefined,
+    mainTitle: type === 'newspaper' ? '溫菲爾德家族塵封八十年代舊風波' : '',
+    subTitle: type === 'newspaper' ? '內部檔案還原當年社交圈重大變故' : '',
+    metaLeft: type === 'newspaper' ? '特約撰稿：伊斯平·哈愛' : '',
+    metaRight: type === 'newspaper' ? '2026年8月18日' : '',
+    paragraphs: type === 'newspaper'
+      ? [
+          '多名曾在溫菲爾德莊園任職的退休傭人、家族早年商業往來文件為本刊提供線索，記錄了發生在七十年代的一段家族往事。彼時溫菲爾德家族尚未完全轉型醫療產業，同時持有世襲貴族地產與早期醫療器械業務，現任家族主事人當時二十出頭，為既定第一順位繼承人，家中另有一名年紀更小的親弟。',
+          '這名次子長期頻繁家族商業應酬與圈層往來，多數空閒時間都與家中任職多年的貼身管家埃文相伴。宅邸內部工作人員多年間多次目睹二人私下獨處，包含深夜庭院會面、交換私人手寫信件、借短途出行單獨共處等場景，相關情況僅在傭人圈層私下流傳，無人向外告知。',
+        ]
+      : type === 'xmas'
+        ? [
+            '愿你这个冬天，被温暖与灯光包围，',
+            '所有期待都如期而至，所有心意都有回响。',
+            '无论身在何处，都有一份惦念为你亮着。',
+          ]
+        : undefined,
+    imgSrc: type === 'newspaper' ? 'https://picsum.photos/400/220?grayscale' : '',
+    imgAlt: type === 'newspaper' ? '莊園剪影' : '',
+    imgCaption: type === 'newspaper' ? '溫菲爾德莊園 · 舊時庭院剪影\n（歲月與留影 · 載於未公開允許的檔案）' : '',
+    paperTop: type === 'xmas' ? '"With you here, I am merry."' : '',
+    paperBottom: type === 'xmas' ? 'They say, “Merry Christmas.” What I want to say to you is,' : '',
+    scriptTop: type === 'xmas' ? 'Merry' : '',
+    scriptBottom: type === 'xmas' ? 'Christmas' : '',
+    coverHint: type === 'xmas' ? '点击打开贺卡 ✦' : '',
+    insideTitle: type === 'xmas' ? '圣诞快乐' : '',
+    personAName: type === 'xmas' ? '风筝' : '',
+    personAAvatar: type === 'xmas' ? 'https://picsum.photos/seed/xmasa/120/120' : '',
+    personBName: type === 'xmas' ? '三月鲤' : '',
+    personBAvatar: type === 'xmas' ? 'https://picsum.photos/seed/xmasb/120/120' : '',
+    sign: type === 'xmas' ? '— from yn —' : '',
+    ...extra,
+  }
+}
 
 const EDITABLE = ['heading', 'paragraph', 'centered', 'colored', 'spoiler', 'box', 'quote']
 const TAG_FOR = {
@@ -138,7 +239,7 @@ function ChatEditor({ comp, onUpdate }) {
     set({ messages: next })
   }
 
-  const avatar = comp.avatar || 'https://via.placeholder.com/100'
+  const avatar = comp.avatar || 'https://picsum.photos/seed/aoavatar/100/100'
   const name = comp.name || '测试'
   const status = comp.status || 'Online'
   const time = comp.time || '今天 18:51'
@@ -254,7 +355,7 @@ function GalgameEditor({ comp, onUpdate }) {
     ;[next[i], next[j]] = [next[j], next[i]]
     set({ lines: next })
   }
-  const bg = comp.bg || 'https://via.placeholder.com/600x400'
+  const bg = comp.bg || 'https://picsum.photos/seed/aobg/600/400'
   const name = comp.name || '角色名'
 
   return (
@@ -331,7 +432,7 @@ function MomentsEditor({ comp, onUpdate }) {
     ;[next[i], next[j]] = [next[j], next[i]]
     set({ replies: next })
   }
-  const avatar = comp.avatar || 'https://via.placeholder.com/80'
+  const avatar = comp.avatar || 'https://picsum.photos/seed/aoavatar/80/80'
 
   return (
     <div>
@@ -439,7 +540,7 @@ function ForumEditor({ comp, onUpdate }) {
     ;[next[i], next[j]] = [next[j], next[i]]
     set({ replies: next })
   }
-  const avatar = comp.avatar || 'https://via.placeholder.com/72'
+  const avatar = comp.avatar || 'https://picsum.photos/seed/aoavatar/72/72'
 
   return (
     <div>
@@ -537,11 +638,338 @@ function ForumEditor({ comp, onUpdate }) {
   )
 }
 
+/* ---------- 打印机小票（悬停展开，模拟打印小票） ---------- */
+function PrinterEditor({ comp, onUpdate }) {
+  const rows = Array.isArray(comp.rows) ? comp.rows : []
+  const set = (patch) => onUpdate(comp.id, patch)
+  const setRow = (i, patch) => set({ rows: rows.map((r, k) => (k === i ? { ...r, ...patch } : r)) })
+  const addRow = () => set({ rows: [...rows, { label: '', amount: '' }] })
+  const removeRow = (i) => set({ rows: rows.filter((_, k) => k !== i) })
+  const moveRow = (i, dir) => {
+    const j = i + dir
+    if (j < 0 || j >= rows.length) return
+    const next = [...rows]
+    ;[next[i], next[j]] = [next[j], next[i]]
+    set({ rows: next })
+  }
+  const txt = (key, fallback) => comp[key] || fallback
+
+  return (
+    <div>
+      <div className="printer-wrapper">
+        <div className="printer-card">
+          <div className="printer-header">
+            <div className="printer-date-info">
+              <div className="printer-date-title"><p>{txt('dateTitle', '8月20日 周四')}</p></div>
+              <div className="printer-date-sub"><p>{txt('dateSub', '2026年')}</p></div>
+            </div>
+            <div className="printer-right-info">
+              <div><p>{txt('rightLabel', '记录')}</p></div>
+              <div className="printer-count"><p>{txt('count', '2')}</p></div>
+            </div>
+          </div>
+          <div className="printer-status-bar"><p><span className="printer-loading-icon">↻</span> {txt('statusText', '点击为你打印小票...')}</p></div>
+          <div className="printer-slot"></div>
+        </div>
+        <div className="receipt-paper">
+          <div className="receipt-title"><p>{txt('receiptTitle', 'ANYLOG')}</p></div>
+          <div className="receipt-subtitle"><p>{txt('receiptSubtitle', '记录小票')}</p></div>
+          <div className="receipt-divider"></div>
+          <table className="receipt-table"><tbody><tr>
+            <td>日期</td>
+            <td className="amount">{txt('dateRow', '2026年8月20日 星期四')}</td>
+          </tr></tbody></table>
+          <div className="receipt-divider"></div>
+          <table className="receipt-table"><tbody>
+            {rows.filter((r) => r && (r.label || '').trim()).map((r, i) => (
+              <tr key={i}>
+                <td>{r.label}</td>
+                <td className="amount">{r.amount || ''}</td>
+              </tr>
+            ))}
+          </tbody></table>
+          <div className="receipt-divider"></div>
+          <table className="receipt-table"><tbody><tr>
+            <td>合计</td>
+            <td className="amount">{txt('total', '')}</td>
+          </tr></tbody></table>
+          <div className="receipt-divider"></div>
+          <div className="receipt-barcode-box">
+            <div className="receipt-barcode-lines"></div>
+            <div className="receipt-barcode-num"><p>{txt('barcodeNum', '')}</p></div>
+          </div>
+          <div className="receipt-subtitle"><p>{txt('footer', '* KEEP THIS RECEIPT FOR YOUR MEMORY *')}</p></div>
+        </div>
+        <div className="receipt-paper-jagged"></div>
+      </div>
+
+      <div className="comp-controls">
+        <label>日期 <input type="text" value={comp.dateTitle || ''} placeholder="8月20日 周四" onChange={(e) => set({ dateTitle: e.target.value })} /></label>
+        <label>年份 <input type="text" value={comp.dateSub || ''} placeholder="2026年" onChange={(e) => set({ dateSub: e.target.value })} /></label>
+        <label>右上标签 <input type="text" value={comp.rightLabel || ''} placeholder="记录" onChange={(e) => set({ rightLabel: e.target.value })} /></label>
+        <label>计数 <input type="text" value={comp.count || ''} placeholder="2" onChange={(e) => set({ count: e.target.value })} /></label>
+        <label>状态提示 <input type="text" value={comp.statusText || ''} placeholder="点击为你打印小票..." onChange={(e) => set({ statusText: e.target.value })} /></label>
+      </div>
+      <div className="comp-controls">
+        <label>小票标题 <input type="text" value={comp.receiptTitle || ''} placeholder="ANYLOG" onChange={(e) => set({ receiptTitle: e.target.value })} /></label>
+        <label>副标题 <input type="text" value={comp.receiptSubtitle || ''} placeholder="记录小票" onChange={(e) => set({ receiptSubtitle: e.target.value })} /></label>
+        <label>日期行 <input type="text" value={comp.dateRow || ''} placeholder="2026年8月20日 星期四" onChange={(e) => set({ dateRow: e.target.value })} /></label>
+        <label>合计 <input type="text" value={comp.total || ''} placeholder="2 条记录" onChange={(e) => set({ total: e.target.value })} /></label>
+        <label>条形码号 <input type="text" value={comp.barcodeNum || ''} placeholder="NO. 20260820" onChange={(e) => set({ barcodeNum: e.target.value })} /></label>
+        <label>页脚 <input type="text" value={comp.footer || ''} placeholder="* KEEP THIS RECEIPT ..." onChange={(e) => set({ footer: e.target.value })} /></label>
+      </div>
+      <div style={{ marginTop: 6 }}>
+        {rows.map((r, i) => (
+          <div key={i} className="chat-msg-row">
+            <input className="chat-msg-input" type="text" value={r.label || ''} placeholder="项目（如 08:14 💤 睡眠记录）" onChange={(e) => setRow(i, { label: e.target.value })} />
+            <input className="chat-msg-sub" type="text" value={r.amount || ''} placeholder="数值" onChange={(e) => setRow(i, { amount: e.target.value })} />
+            <button type="button" className="btn" title="上移" onClick={() => moveRow(i, -1)}>↑</button>
+            <button type="button" className="btn" title="下移" onClick={() => moveRow(i, 1)}>↓</button>
+            <button type="button" className="btn danger" title="删除" onClick={() => removeRow(i)}>✕</button>
+          </div>
+        ))}
+        <button type="button" className="btn" style={{ marginTop: 6 }} onClick={addRow}>
+          ＋ 加一条记录
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- 报纸剪报（竖排明朝体复古报纸） ---------- */
+function NewspaperEditor({ comp, onUpdate }) {
+  const barTags = Array.isArray(comp.barTags) ? comp.barTags : []
+  const barPlain = Array.isArray(comp.barPlain) ? comp.barPlain : []
+  const paras = Array.isArray(comp.paragraphs) ? comp.paragraphs : []
+  const set = (patch) => onUpdate(comp.id, patch)
+  const txt = (key, fallback) => comp[key] || fallback
+
+  const editList = (key, list, placeholder) => (
+    <div style={{ marginTop: 6 }}>
+      {list.map((v, i) => (
+        <div key={i} className="chat-msg-row">
+          <input
+            className="chat-msg-input"
+            type="text"
+            value={v || ''}
+            placeholder={placeholder}
+            onChange={(e) => {
+              const next = [...list]
+              next[i] = e.target.value
+              set({ [key]: next })
+            }}
+          />
+          <button type="button" className="btn danger" title="删除" onClick={() => set({ [key]: list.filter((_, k) => k !== i) })}>✕</button>
+        </div>
+      ))}
+      <button type="button" className="btn" style={{ marginTop: 4 }} onClick={() => set({ [key]: [...list, ''] })}>
+        ＋ 加一项
+      </button>
+    </div>
+  )
+
+  return (
+    <div>
+      <div className="np-card">
+        <div className="np-head-title"><p>{txt('headTitle', '東岸上流週報')}</p></div>
+        <table className="np-bar-table"><tbody><tr>
+          {barTags.map((t, i) => <td key={'t' + i}><span className="np-tag">{t}</span></td>)}
+          {barPlain.map((t, i) => <td key={'p' + i}>{t}</td>)}
+        </tr></tbody></table>
+        <div className="np-main-title"><p>{txt('mainTitle', '')}</p></div>
+        <div className="np-sub-title"><p>{txt('subTitle', '')}</p></div>
+        <table className="np-meta-table"><tbody><tr>
+          <td>{txt('metaLeft', '')}</td>
+          <td>{txt('metaRight', '')}</td>
+        </tr></tbody></table>
+        <div className="np-body">
+          {paras.filter((p) => (p || '').trim()).map((p, i) => <p key={i}>{p}</p>)}
+        </div>
+        {comp.imgSrc ? (
+          <div className="np-img-frame">
+            <p><img src={comp.imgSrc} alt={comp.imgAlt || ''} /></p>
+            {comp.imgCaption ? <div className="np-img-caption"><p>{comp.imgCaption}</p></div> : null}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="comp-controls">
+        <label>报头 <input type="text" value={comp.headTitle || ''} placeholder="東岸上流週報" onChange={(e) => set({ headTitle: e.target.value })} /></label>
+        <label>主标题 <input type="text" value={comp.mainTitle || ''} placeholder="主标题" onChange={(e) => set({ mainTitle: e.target.value })} /></label>
+        <label>副标题 <input type="text" value={comp.subTitle || ''} placeholder="副标题" onChange={(e) => set({ subTitle: e.target.value })} /></label>
+        <label>撰稿 <input type="text" value={comp.metaLeft || ''} placeholder="特約撰稿：…" onChange={(e) => set({ metaLeft: e.target.value })} /></label>
+        <label>日期 <input type="text" value={comp.metaRight || ''} placeholder="2026年8月18日" onChange={(e) => set({ metaRight: e.target.value })} /></label>
+      </div>
+      <div className="comp-controls">
+        <label>图片地址 <input type="text" value={comp.imgSrc || ''} placeholder="https://…（可空）" onChange={(e) => set({ imgSrc: e.target.value })} /></label>
+        <label>图片说明 <input type="text" value={comp.imgCaption || ''} placeholder="图注（可空）" onChange={(e) => set({ imgCaption: e.target.value })} /></label>
+      </div>
+      <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-2)' }}>报头栏标签（带底色）：</div>
+      {editList('barTags', barTags, '如 VOL. CXIV')}
+      <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-2)' }}>报头栏普通文字：</div>
+      {editList('barPlain', barPlain, '如 2026')}
+      <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-2)' }}>正文段落：</div>
+      {paras.map((p, i) => (
+        <div key={i} className="chat-msg-row">
+          <textarea
+            className="chat-msg-input"
+            value={p || ''}
+            placeholder="段落正文"
+            onChange={(e) => {
+              const next = [...paras]
+              next[i] = e.target.value
+              set({ paragraphs: next })
+            }}
+          />
+          <button type="button" className="btn" title="上移" onClick={() => {
+            if (i === 0) return
+            const next = [...paras]
+            ;[next[i - 1], next[i]] = [next[i], next[i - 1]]
+            set({ paragraphs: next })
+          }}>↑</button>
+          <button type="button" className="btn" title="下移" onClick={() => {
+            if (i === paras.length - 1) return
+            const next = [...paras]
+            ;[next[i + 1], next[i]] = [next[i], next[i + 1]]
+            set({ paragraphs: next })
+          }}>↓</button>
+          <button type="button" className="btn danger" title="删除" onClick={() => set({ paragraphs: paras.filter((_, k) => k !== i) })}>✕</button>
+        </div>
+      ))}
+      <button type="button" className="btn" style={{ marginTop: 6 }} onClick={() => set({ paragraphs: [...paras, ''] })}>
+        ＋ 加一段正文
+      </button>
+    </div>
+  )
+}
+
 /* ---------- 左侧组件库（按分类分组） ---------- */
-function Palette({ onDragStart, onDragEnd }) {
+/* ---------- 圣诞贺卡（<details> 点击展开，内页祝福文字可编辑） ---------- */
+const XMAS_TREE_PRESETS = [
+  { label: '立体', url: 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Christmas%20tree/3D/christmas_tree_3d.png' },
+  { label: '手绘', url: 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Christmas%20tree/Color/christmas_tree_color.svg' },
+  { label: '简约', url: 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f384.svg' },
+]
+function XmasEditor({ comp, onUpdate }) {
+  const paras = Array.isArray(comp.paragraphs) ? comp.paragraphs : []
+  const set = (patch) => onUpdate(comp.id, patch)
+  const txt = (key, fallback) => comp[key] || fallback
+  return (
+    <div>
+      <details className="xmas-card xmas-edit">
+        <summary>
+          <div className="xmas-paper">
+          <div className="xmas-paper-note">{txt('paperTop', '"With you here, I am merry."')}</div>
+          <div className="xmas-cover">
+            <span className="xmas-corner-star st-tl">✦</span>
+            <span className="xmas-corner-star st-tr">✦</span>
+            <span className="xmas-corner-star st-bl">✦</span>
+            <span className="xmas-corner-star st-br">✦</span>
+            <div className="xmas-snows">{['❄','❅','❆','❄','❅','❆','❄','❅','❆','❄','❅','❆','❄','❅'].map((f, i) => <span key={i} className="xmas-snow">{f}</span>)}</div>
+            <div className="xmas-globe-wrap">
+              <div className="xmas-globe">
+                <div className="xmas-globe-flakes">{['❄', '❅', '✦', '❄', '❅', '✦', '❄', '✦', '❅', '❄'].map((f, i) => <span key={i} className="xmas-globe-flake">{f}</span>)}</div>
+                <div className="xmas-globe-sparks">{['✦','✦','✦','✦','✦','✦','✦'].map((s, i) => <span key={i} className="xmas-globe-spark">{s}</span>)}</div>
+                <div className="xmas-globe-tree">
+                  <div className="xmas-globe-tree-l1" />
+                  <div className="xmas-globe-tree-l2" />
+                  <div className="xmas-globe-tree-l3" />
+                </div>
+                <div className="xmas-globe-gifts">🎁</div>
+                <div className="xmas-globe-gifts-r">🧸</div>
+                <div className="xmas-globe-snowground" />
+              </div>
+            </div>
+            <div className="xmas-script">{txt('scriptTop', 'Merry')}<small>{txt('scriptBottom', 'Christmas')}</small></div>
+            <div className="xmas-people">
+              <div className="xmas-person">
+                {comp.personAAvatar ? <img className="xmas-avatar" src={comp.personAAvatar} alt="" /> : <div className="xmas-avatar-fallback">🐱</div>}
+                <div className="xmas-name">{txt('personAName', '')}</div>
+              </div>
+              <span className="xmas-amp">&amp;</span>
+              <div className="xmas-person">
+                {comp.personBAvatar ? <img className="xmas-avatar" src={comp.personBAvatar} alt="" /> : <div className="xmas-avatar-fallback">🐱</div>}
+                <div className="xmas-name">{txt('personBName', '')}</div>
+              </div>
+            </div>
+            <div className="xmas-cover-hint">{txt('coverHint', '点击打开贺卡 ✦')}</div>
+          </div>
+          <div className="xmas-paper-note2">{txt('paperBottom', 'They say, “Merry Christmas.” What I want to say to you is,')}</div>
+          </div>
+        </summary>
+        <div className="xmas-inside">
+          <div className="xmas-tree-stage">
+            <div className="xmas-tree">
+              <div className="xmas-tree-star">★</div>
+              <div className="xmas-tree-balls" />
+              <div className="xmas-tree-l1" />
+              <div className="xmas-tree-l2" />
+              <div className="xmas-tree-l3" />
+              <div className="xmas-tree-trunk" />
+            </div>
+          </div>
+          <div className="xmas-inside-title">{txt('insideTitle', '圣诞快乐')}</div>
+          <div className="xmas-inside-text">
+            {paras.filter((p) => (p || '').trim()).map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+          <div className="xmas-inside-sign">{txt('sign', '')}</div>
+        </div>
+      </details>
+
+      <div className="comp-controls">
+        <label>信纸顶部小字 <input type="text" value={comp.paperTop || ''} placeholder="Last time I saw you…" onChange={(e) => set({ paperTop: e.target.value })} /></label>
+        <label>信纸底部小字 <input type="text" value={comp.paperBottom || ''} placeholder="Figure 2. at Moscow…" onChange={(e) => set({ paperBottom: e.target.value })} /></label>
+        <label>手写标题上行 <input type="text" value={comp.scriptTop || ''} placeholder="Merry" onChange={(e) => set({ scriptTop: e.target.value })} /></label>
+        <label>手写标题下行 <input type="text" value={comp.scriptBottom || ''} placeholder="Christmas" onChange={(e) => set({ scriptBottom: e.target.value })} /></label>
+        <label>左名字 <input type="text" value={comp.personAName || ''} placeholder="风筝" onChange={(e) => set({ personAName: e.target.value })} /></label>
+        <label>左头像URL <input type="text" value={comp.personAAvatar || ''} placeholder="https://…" onChange={(e) => set({ personAAvatar: e.target.value })} /></label>
+        <label>右名字 <input type="text" value={comp.personBName || ''} placeholder="三月鲤" onChange={(e) => set({ personBName: e.target.value })} /></label>
+        <label>右头像URL <input type="text" value={comp.personBAvatar || ''} placeholder="https://…" onChange={(e) => set({ personBAvatar: e.target.value })} /></label>
+        <label>封面提示 <input type="text" value={comp.coverHint || ''} placeholder="点击打开贺卡 ✦" onChange={(e) => set({ coverHint: e.target.value })} /></label>
+        <label>内页标题 <input type="text" value={comp.insideTitle || ''} placeholder="圣诞快乐" onChange={(e) => set({ insideTitle: e.target.value })} /></label>
+        <label>落款 <input type="text" value={comp.sign || ''} placeholder="— from yn —" onChange={(e) => set({ sign: e.target.value })} /></label>
+      </div>
+      <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-2)' }}>内页祝福文字：</div>
+      {paras.map((p, i) => (
+        <div key={i} className="chat-msg-row">
+          <textarea
+            className="chat-msg-input"
+            value={p || ''}
+            placeholder="写一句祝福…"
+            onChange={(e) => {
+              const next = [...paras]
+              next[i] = e.target.value
+              set({ paragraphs: next })
+            }}
+          />
+          <button type="button" className="btn" title="上移" onClick={() => {
+            if (i === 0) return
+            const next = [...paras]; [next[i - 1], next[i]] = [next[i], next[i - 1]]
+            set({ paragraphs: next })
+          }}>↑</button>
+          <button type="button" className="btn" title="下移" onClick={() => {
+            if (i === paras.length - 1) return
+            const next = [...paras]; [next[i + 1], next[i]] = [next[i], next[i + 1]]
+            set({ paragraphs: next })
+          }}>↓</button>
+          <button type="button" className="btn danger" title="删除" onClick={() => set({ paragraphs: paras.filter((_, k) => k !== i) })}>✕</button>
+        </div>
+      ))}
+      <button type="button" className="btn" style={{ marginTop: 6 }} onClick={() => set({ paragraphs: [...paras, ''] })}>
+        ＋ 加一句祝福
+      </button>
+    </div>
+  )
+}
+
+function Palette({ onDragStart, onDragEnd, onHome }) {
   return (
     <aside id="palette">
-      <h2>组件库 · 拖到中间画布</h2>
+      <div className="palette-brand">
+        <button className="back-home" onClick={onHome} title="返回首页">←</button>
+        <span className="home-logo">ao</span>
+        <span className="palette-brand-name">ao代码编辑</span>
+      </div>
       <div id="palette-list">
         {PALETTE_CATS.map((cat) => {
           const items = PALETTE.filter((p) => p.cat === cat.key)
@@ -557,7 +985,7 @@ function Palette({ onDragStart, onDragEnd }) {
                   onDragStart={(e) => onDragStart(e, p.type)}
                   onDragEnd={onDragEnd}
                 >
-                  <span className="ico">{p.ico}</span>
+                  <span className="ico"><ComponentIcon type={p.type} size={20} /></span>
                   <span>{p.name}</span>
                 </div>
               ))}
@@ -727,6 +1155,18 @@ function ComponentItem({
         <ForumEditor comp={comp} onUpdate={onUpdate} />
       )}
 
+      {comp.type === 'printer' && (
+        <PrinterEditor comp={comp} onUpdate={onUpdate} />
+      )}
+
+      {comp.type === 'newspaper' && (
+        <NewspaperEditor comp={comp} onUpdate={onUpdate} />
+      )}
+
+      {comp.type === 'xmas' && (
+        <XmasEditor comp={comp} onUpdate={onUpdate} />
+      )}
+
       {isText && (
         <EditableText
           as={TAG_FOR[comp.type]}
@@ -820,7 +1260,128 @@ function CodePanel({ html, css }) {
 }
 
 /* ---------- 主应用 ---------- */
+/* 首页示例：真实组件交互演示（用 generate 生成 HTML + 作用域 CSS，hover/点击即可试） */
+function ExampleDemo({ ex }) {
+  const comps = (ex.parts || []).map(([type, extra]) => makeComponent(type, extra || {}))
+  const { html, preview } = generate(comps)
+  const scoped = preview.replace(/#preview/g, '.ex-demo-' + ex.id)
+  return (
+    <div className={'ex-demo ex-demo-' + ex.id}>
+      <style>{scoped}</style>
+      <div className="ex-demo-inner" dangerouslySetInnerHTML={{ __html: html }} />
+    </div>
+  )
+}
+
+/* 首页：鼠标移动闪光拖尾（原生 DOM，避免 React 频繁重渲染） */
+function SparkleTrail() {
+  const glowRef = useRef(null)
+  const layerRef = useRef(null)
+  useEffect(() => {
+    const glow = glowRef.current
+    const layer = layerRef.current
+    if (!glow || !layer) return
+    let tx = -300, ty = -300, cx = -300, cy = -300
+    let lastX = -999, lastY = -999, raf = 0
+    const onMove = (e) => {
+      tx = e.clientX
+      ty = e.clientY
+      const dx = tx - lastX, dy = ty - lastY
+      if (dx * dx + dy * dy > 900) {
+        lastX = tx; lastY = ty
+        const dot = document.createElement('span')
+        dot.className = 'sparkle-heart'
+        dot.textContent = Math.random() > 0.5 ? '♡' : '♥'
+        dot.style.left = tx + 'px'
+        dot.style.top = ty + 'px'
+        dot.style.setProperty('--sc', (0.5 + Math.random() * 0.6).toFixed(2))
+        dot.style.setProperty('--dx', ((Math.random() - 0.5) * 24).toFixed(0) + 'px')
+        layer.appendChild(dot)
+        setTimeout(() => dot.remove(), 850)
+      }
+    }
+    const loop = () => {
+      cx += (tx - cx) * 0.16
+      cy += (ty - cy) * 0.16
+      glow.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`
+      raf = requestAnimationFrame(loop)
+    }
+    window.addEventListener('mousemove', onMove)
+    raf = requestAnimationFrame(loop)
+    return () => {
+      window.removeEventListener('mousemove', onMove)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+  return (
+    <>
+      <div className="cursor-glow" ref={glowRef} />
+      <div className="sparkle-layer" ref={layerRef} />
+    </>
+  )
+}
+
+/* ---------- 首页：单屏极简（Snog 风格），环绕示例入口 ---------- */
+function Home({ onOpenExample, onStartBlank }) {
+  // 环绕中心的示例卡片，按 id 匹配示例数据
+  const orbit = [
+    { ids: 'envelope', pos: 'oc-1' },
+    { ids: 'newspaper', pos: 'oc-2' },
+    { ids: 'chat', pos: 'oc-3' },
+    { ids: 'galgame', pos: 'oc-4' },
+    { ids: 'receipt', pos: 'oc-5' },
+    { ids: 'moments', pos: 'oc-6' },
+  ]
+  return (
+    <div className="home">
+      <SparkleTrail />
+      <div className="home-corner-brand">ao代码编辑</div>
+      <nav className="home-nav">
+        <div className="home-brand"><span className="home-logo">ao</span><span>ao代码编辑</span></div>
+        <div className="home-nav-links">
+          <button className="home-nav-text" onClick={onStartBlank}>示例</button>
+          <button className="home-cta" onClick={onStartBlank}>开始创作 ↗</button>
+        </div>
+      </nav>
+
+      <section className="hero-single">
+        <div className="hero-glow hero-glow-a" />
+        <div className="hero-glow hero-glow-b" />
+
+        <div className="orbit-wrap">
+          {orbit.map(({ ids, pos }) => {
+            const ex = EXAMPLES.find((e) => e.id === ids)
+            if (!ex) return null
+            return (
+              <button key={ids} className={'orbit-card ' + pos} onClick={() => onOpenExample(ex)}>
+                <div className="orbit-demo"><ExampleDemo ex={ex} /></div>
+                <span className="orbit-label">{ex.title}</span>
+              </button>
+            )
+          })}
+
+          <div className="orbit-center">
+            <p className="hero-eyebrow">AO3 WORKSKIN STUDIO</p>
+            <h1 className="hero-title">
+              Designing artifacts<br />that <em>feel alive.</em>
+            </h1>
+            <p className="hero-desc">
+              把文字、信封、聊天窗和游戏对话，像搭积木一样拼起来。<br />
+              不用懂代码，拖一拖、改一改，就能生成 AO3 可用的 HTML 与 Workskin。
+            </p>
+            <div className="hero-actions">
+              <button className="home-cta big" onClick={onStartBlank}>开始创作 <span>↗</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
 export default function App() {
+  const [view, setView] = useState('home')
+  const [codeCollapsed, setCodeCollapsed] = useState(true)
   const [components, setComponents] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [draggingId, setDraggingId] = useState(null)
@@ -830,6 +1391,22 @@ export default function App() {
 
   const { html, css, preview } = generate(components)
 
+  const startBlank = () => {
+    setComponents([])
+    setSelectedId(null)
+    setView('editor')
+  }
+  const openExample = (ex) => {
+    const built = (ex.parts || []).map(([type, extra]) => makeComponent(type, extra || {}))
+    setComponents(built)
+    setSelectedId(null)
+    setView('editor')
+  }
+  const goHome = () => {
+    setView('home')
+    setSelectedId(null)
+  }
+
   const resetDrag = () => {
     dragRef.current = null
     setDraggingId(null)
@@ -838,51 +1415,7 @@ export default function App() {
   }
 
   const addComponent = (type, index, extra = {}) => {
-    const style = STYLE_DEFAULTS[type] || {}
-    const comp = {
-      id: newId(),
-      type,
-      text: DEFAULT_TEXT[type] || '',
-      fontSize: style.fontSize || '',
-      color: style.color || '#000000',
-      fontFamily: '',
-      src: '',
-      width: '',
-      cover: '',
-      title: type === 'music' ? 'Come Here' : '',
-      artist: type === 'music' ? 'Kath Bloom' : '',
-      variant: type === 'sticky' ? 'ruled' : '',
-      name: type === 'chat' ? '测试' : type === 'galgame' ? '名字依' : type === 'moments' ? '林晚' : '',
-      status: type === 'chat' ? 'Online' : '',
-      avatar: '',
-      time: type === 'chat' ? '今天 18:51' : type === 'moments' ? '昨天 14:32' : type === 'forum' ? '发表于 2026-08-19 02:00' : '',
-      inputText: type === 'chat' ? 'iMessage 信息' : '',
-      messages: type === 'chat'
-        ? [
-            { side: 'right', text: 'Pain endless rest.', sub: '已送达' },
-            { side: 'left', text: 'Forever happiness with you.' },
-            { side: 'left', text: '今晚一起去看烟花吗？' },
-            { side: 'right', text: '好啊，老地方见。', sub: '已送达' },
-          ]
-        : undefined,
-      bg: '',
-      lines: type === 'galgame'
-        ? ['「对话1」。', '「你一直用这种眼神看着我的话。」', '「哈哈！？」']
-        : undefined,
-      photo: '',
-      likes: type === 'moments' ? '12' : '',
-      username: type === 'forum' ? '楼主小号' : '',
-      content: type === 'forum' ? '如题，我先来：愿我能静下心来，平和地领略他人能力与心智。' : '',
-      replies: type === 'moments'
-        ? [{ who: '阿北', text: '好美！今天我也看到晚霞了' }, { who: '我', text: '哈哈下次一起看' }]
-        : type === 'forum'
-          ? [
-              { user: '路人甲', time: '02:05', text: '沙发！这句我也很喜欢。' },
-              { user: '路人乙', time: '02:10', text: '+1，同感。' },
-            ]
-          : undefined,
-      ...extra,
-    }
+    const comp = makeComponent(type, extra)
     setComponents((prev) => {
       const next = [...prev]
       const i = index == null ? next.length : index
@@ -954,15 +1487,14 @@ export default function App() {
     resetDrag()
   }
 
+  if (view === 'home') {
+    return <Home onOpenExample={openExample} onStartBlank={startBlank} />
+  }
+
   return (
     <div className="app">
-      <header>
-        <span className="logo">ao</span>
-        <span className="title">ao代码编辑</span>
-        <small>拖组件 · 改文字 · 自动生成 HTML 与 Workskin 代码</small>
-      </header>
       <main>
-        <Palette onDragStart={onPaletteDragStart} onDragEnd={resetDrag} />
+        <Palette onDragStart={onPaletteDragStart} onDragEnd={resetDrag} onHome={goHome} />
 
         <section id="canvas">
           <div className="canvas-bar">
@@ -971,6 +1503,11 @@ export default function App() {
               onUpdate={updateComponent}
             />
             <span className="hint">点击文字组件可选中并调整字体 / 字号 / 颜色</span>
+            {codeCollapsed && (
+              <button className="btn code-open" onClick={() => setCodeCollapsed(false)} title="展开代码面板">
+                &lt; 代码
+              </button>
+            )}
             <button className="btn danger" onClick={() => setComponents([])}>
               清空画布
             </button>
@@ -1004,9 +1541,14 @@ export default function App() {
           </div>
         </section>
 
-        <aside id="code">
-          <CodePanel html={html} css={css} />
-        </aside>
+        {!codeCollapsed && (
+          <aside id="code">
+            <button className="code-collapse" onClick={() => setCodeCollapsed(true)} title="收起代码面板">
+              代码 ›
+            </button>
+            <CodePanel html={html} css={css} />
+          </aside>
+        )}
       </main>
       <style>{preview}</style>
     </div>

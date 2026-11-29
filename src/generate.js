@@ -15,6 +15,9 @@ export const PALETTE = [
   { type: 'galgame',   name: '游戏对话',   ico: '🎮', cat: 'card' },
   { type: 'moments',   name: '朋友圈',     ico: '📱', cat: 'card' },
   { type: 'forum',     name: '论坛体',     ico: '📄', cat: 'card' },
+  { type: 'printer',   name: '打印机小票', ico: '🧾', cat: 'card' },
+  { type: 'newspaper', name: '报纸剪报',   ico: '📰', cat: 'card' },
+  { type: 'xmas',      name: '圣诞贺卡',   ico: '🎄', cat: 'card' },
   { type: 'image',     name: '图片',       ico: '🖼',  cat: 'media' },
   { type: 'music',     name: '音乐卡片',   ico: '♪',  cat: 'media' },
 ]
@@ -44,6 +47,9 @@ export const DEFAULT_TEXT = {
   galgame: '',
   moments: '',
   forum: '',
+  printer: '',
+  newspaper: '',
+  xmas: '',
 }
 
 function escapeHTML(s) {
@@ -543,6 +549,454 @@ const FORUM_CSS = {
   line-height: 1.6 !important;`,
 }
 
+// 打印机小票样式（用户提供，AO3 可用）。
+// 悬停整个 .printer-wrapper 时 .receipt-paper 从 38px 展开到 650px 露出完整小票。
+const PRINTER_CSS = {
+  '.printer-wrapper': `  width: 280px;
+  margin: 30px auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  text-align: center;`,
+  '.printer-card': `  width: 100%;
+  background: #232427;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  padding: 16px 16px 10px 16px;
+  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.15);
+  box-sizing: border-box;`,
+  '.printer-header': `  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  color: #ffffff;
+  margin-bottom: 8px;
+  padding: 0 4px;`,
+  '.printer-date-info': `  text-align: left;`,
+  '.printer-date-title': `  font-size: 13px;
+  font-weight: bold;
+  color: #ffffff;
+  line-height: 1.2;`,
+  '.printer-date-sub': `  font-size: 10px;
+  color: #8e8e93;
+  margin-top: 2px;`,
+  '.printer-right-info': `  text-align: right;
+  color: #8e8e93;
+  font-size: 10px;`,
+  '.printer-count': `  font-size: 14px;
+  font-weight: bold;
+  color: #ffffff;`,
+  '.printer-status-bar': `  text-align: left;
+  padding: 0 4px;
+  font-size: 10px;
+  color: #a0a0a5;
+  margin-bottom: 12px;`,
+  '.printer-loading-icon': `  display: inline-block;
+  margin-right: 4px;
+  font-size: 11px;
+  color: #a0a0a5;`,
+  '.printer-slot': `  width: 236px;
+  height: 8px;
+  margin: 0 auto;
+  background: #0d0d0e;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.9);`,
+  '.receipt-paper': `  width: 236px;
+  margin: 0 auto;
+  background: #faf8f5;
+  color: #222222;
+  padding: 16px 14px 20px 14px;
+  box-sizing: border-box;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+  overflow: hidden;
+  max-height: 38px;
+  transition: all 1.2s ease;
+  cursor: pointer;
+  font-family: "Courier New", Courier, monospace;`,
+  '.printer-wrapper:hover .receipt-paper': `  max-height: 650px;`,
+  '.receipt-paper-jagged': `  width: 236px;
+  height: 8px;
+  margin: 0 auto;
+  background: transparent;
+  border-top: 5px dotted #faf8f5;
+  box-sizing: border-box;`,
+  '.receipt-title': `  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 2px;`,
+  '.receipt-subtitle': `  font-size: 9px;
+  color: #666666;
+  margin-bottom: 8px;`,
+  '.receipt-divider': `  border-top: 1px dashed #aaaaaa;
+  margin: 8px 0;`,
+  '.receipt-table': `  width: 100%;
+  font-size: 11px;
+  border-collapse: collapse;
+  margin: 6px 0;`,
+  '.receipt-table td': `  padding: 3px 0;
+  border: none !important;
+  background: transparent !important;
+  text-align: left;`,
+  '.receipt-table td.amount': `  text-align: right;`,
+  '.receipt-barcode-box': `  margin: 12px auto 4px auto;
+  text-align: center;`,
+  '.receipt-barcode-lines': `  width: 140px;
+  height: 32px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  border-left: 3px solid #222;
+  border-right: 4px solid #222;
+  box-shadow: inset 6px 0 0 #fff,
+    inset 10px 0 0 #222,
+    inset 14px 0 0 #fff,
+    inset 20px 0 0 #222,
+    inset 22px 0 0 #fff,
+    inset 28px 0 0 #222,
+    inset 36px 0 0 #fff,
+    inset 42px 0 0 #222,
+    inset 48px 0 0 #fff,
+    inset 52px 0 0 #222,
+    inset 60px 0 0 #fff,
+    inset 66px 0 0 #222,
+    inset 72px 0 0 #fff,
+    inset 80px 0 0 #222,
+    inset 86px 0 0 #fff,
+    inset 90px 0 0 #222,
+    inset 98px 0 0 #fff,
+    inset 104px 0 0 #222,
+    inset 112px 0 0 #fff,
+    inset 118px 0 0 #222,
+    inset 124px 0 0 #fff,
+    inset 128px 0 0 #222;`,
+  '.receipt-barcode-num': `  font-size: 8px;
+  letter-spacing: 1px;
+  color: #555555;
+  margin-top: 4px;`,
+}
+
+// 报纸剪报样式（用户提供，AO3 可用）。竖排明朝体复古报纸风格。
+const NEWSPAPER_CSS = {
+  '.np-card': `  max-width: 420px;
+  margin: 20px auto;
+  background-color: #f2ede0;
+  color: #1a1815;
+  padding: 22px 18px;
+  box-sizing: border-box;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS Mincho", "BIZ UDPMincho", "Source Han Serif TC", "Source Han Serif JP", "Songti TC", "Songti SC", "SimSun", serif;
+  border: 1px solid #d8cfb8;`,
+  '.np-head-title': `  font-size: 28px;
+  font-weight: bold;
+  text-align: center;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+  color: #111111;
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS Mincho", "Source Han Serif TC", "Songti TC", serif;`,
+  'table.np-bar-table': `  width: 100% !important;
+  border-collapse: collapse !important;
+  border-top: 2px solid #1a1815 !important;
+  border-bottom: 1px solid #1a1815 !important;
+  margin-bottom: 14px !important;
+  background: transparent !important;`,
+  'table.np-bar-table td': `  padding: 5px 0 !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  font-size: 8.5px !important;
+  color: #555048 !important;
+  font-family: "Georgia", "Times New Roman", serif !important;
+  border: none !important;
+  white-space: nowrap !important;`,
+  '.np-tag': `  background-color: #e3dabf;
+  padding: 2px 4px;
+  border-radius: 2px;
+  color: #443f37;
+  font-weight: 500;`,
+  '.np-main-title': `  font-size: 18px;
+  font-weight: bold;
+  line-height: 1.35;
+  text-align: left;
+  margin-bottom: 6px;
+  color: #111111;
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS Mincho", "Source Han Serif TC", "Songti TC", serif;`,
+  '.np-sub-title': `  font-size: 13.5px;
+  font-weight: bold;
+  line-height: 1.4;
+  color: #2b2722;
+  margin-bottom: 12px;
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS Mincho", "Source Han Serif TC", "Songti TC", serif;`,
+  'table.np-meta-table': `  width: 100% !important;
+  border-collapse: collapse !important;
+  border-bottom: 1px solid #d0c5a9 !important;
+  margin-bottom: 12px !important;
+  background: transparent !important;`,
+  'table.np-meta-table td': `  padding-bottom: 4px !important;
+  font-size: 9.5px !important;
+  color: #666054 !important;
+  border: none !important;
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Source Han Serif TC", serif;`,
+  '.np-body': `  font-size: 11.5px;
+  line-height: 1.75;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  color: #22201d;
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS Mincho", "BIZ UDPMincho", "Source Han Serif TC", "Source Han Serif JP", "Songti TC", "Songti SC", "SimSun", serif;`,
+  '.np-body p': `  text-indent: 2em;
+  margin: 0 0 10px 0;`,
+  '.np-img-frame': `  margin: 16px 0 8px 0;
+  border: 1px solid #c0b497;
+  background-color: #e6dec8;
+  padding: 8px;
+  text-align: center;`,
+  '.np-img-frame img': `  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  filter: grayscale(100%) contrast(110%);`,
+  '.np-img-caption': `  font-size: 9.5px;
+  color: #555045;
+  margin-top: 6px;
+  line-height: 1.3;
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Source Han Serif TC", serif;`,
+}
+
+// 圣诞贺卡样式：<details> 点击展开。红绿双色 + CSS 花边 + CSS 旋转圣诞树 + 渐隐展开动画。
+// 注意：AO3 净化器会过滤 @keyframes/animation（动画在 AO3 失效但静态样式保留），
+// 在编辑器/首页预览里动画完整可见。不用 gap/object-fit/grid/position:fixed 等禁用属性。
+const XMAS_CSS = {
+  '@keyframes xmasSnowFall': `  from { transform: translateY(-16px) rotate(0deg); opacity: 0; }
+  15% { opacity: .95; }
+  to { transform: translateY(240px) rotate(240deg); opacity: 0; }`,
+  '@keyframes xmasTwinkle': `  0%, 100% { opacity: .35; transform: scale(.85) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(8deg); }`,
+  '@keyframes xmasTreeSpin': `  0% { transform: rotateY(0deg) scale(.6); opacity: 0; }
+  60% { transform: rotateY(280deg) scale(1.06); opacity: 1; }
+  100% { transform: rotateY(360deg) scale(1); opacity: 1; }`,
+  '@keyframes xmasTextIn': `  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }`,
+  '@keyframes xmasCoverOut': `  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(.94); }`,
+  '.xmas-card': `  position: relative;
+  width: 420px;
+  margin: 30px auto;
+  cursor: pointer;
+  text-align: center;`,
+  // 四边扇贝花边（用四个独立 span，互不干扰）
+  '.xmas-card summary': `  list-style: none;
+  display: block;`,
+  '.xmas-card summary::-webkit-details-marker': `  display: none;`,
+  // 信纸外壳（米灰纸质 + 上下手写小字）
+  '.xmas-paper': `  position: relative;
+  background-color: #e8e1d2;
+  background-image: linear-gradient(160deg, #f0e9da 0%, #e3dbc9 100%);
+  padding: 22px 26px 26px 26px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 46px rgba(120,102,78,.22), 0 10px 26px rgba(60,55,45,.2);
+  box-sizing: border-box;`,
+  '.xmas-paper-note': `  font-family: "Segoe Script", "Bradley Hand", "Snell Roundhand", cursive;
+  font-size: 12px; color: #6b665c; line-height: 1.8;
+  text-align: center; margin-bottom: 12px; letter-spacing: .5px;`,
+  '.xmas-paper-note2': `  font-family: "Segoe Script", "Bradley Hand", "Snell Roundhand", cursive;
+  font-size: 11px; color: #7a746a; line-height: 1.9;
+  text-align: center; margin-top: 14px; letter-spacing: .5px;`,
+  // 中间红绿卡（无边框，硬分色）
+  '.xmas-cover': `  position: relative;
+  border-radius: 3px;
+  background-color: #932a2a;
+  background-image:
+    radial-gradient(circle at 30% 40%, rgba(255,235,205,.06) 0 1px, transparent 1.6px),
+    repeating-linear-gradient(90deg, transparent 0, transparent 26px, rgba(240,214,150,.035) 26px, rgba(240,214,150,.035) 27px),
+    linear-gradient(160deg, #9e3131 0%, #8a2424 55%, #741c1c 100%);
+  border: 1px solid rgba(216,180,98,.95);
+  box-shadow: 0 4px 14px rgba(50,20,25,.22);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 18px 18px 16px 18px;
+  transition: opacity .5s ease, transform .5s ease;
+  transform-origin: center center;`,
+  // 红卡内飘落雪花
+  '.xmas-snows': `  position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2;`,
+  '.xmas-snow': `  position: absolute; top: -14px;
+  color: rgba(255,255,255,.85);
+  font-size: 11px;
+  text-shadow: 0 0 5px rgba(255,255,255,.5);
+  animation: xmasSnowFall linear infinite;`,
+  '.xmas-snow:nth-child(1)': `  left: 6%; animation-duration: 8s; animation-delay: 0s; font-size: 16px;`,
+  '.xmas-snow:nth-child(2)': `  left: 18%; animation-duration: 10s; animation-delay: 1.5s; font-size: 20px;`,
+  '.xmas-snow:nth-child(3)': `  left: 30%; animation-duration: 7s; animation-delay: 3s; font-size: 14px;`,
+  '.xmas-snow:nth-child(4)': `  left: 44%; animation-duration: 9s; animation-delay: 0.8s; font-size: 18px;`,
+  '.xmas-snow:nth-child(5)': `  left: 58%; animation-duration: 8.5s; animation-delay: 2.4s; font-size: 15px;`,
+  '.xmas-snow:nth-child(6)': `  left: 72%; animation-duration: 7.5s; animation-delay: 4s; font-size: 22px;`,
+  '.xmas-snow:nth-child(7)': `  left: 86%; animation-duration: 9.5s; animation-delay: 1.2s; font-size: 13px;`,
+  '.xmas-snow:nth-child(8)': `  left: 94%; animation-duration: 8s; animation-delay: 3.6s; font-size: 17px;`,
+  '.xmas-snow:nth-child(9)': `  left: 12%; animation-duration: 10.5s; animation-delay: 2s; font-size: 19px;`,
+  '.xmas-snow:nth-child(10)': `  left: 24%; animation-duration: 7.2s; animation-delay: 0.5s; font-size: 15px;`,
+  '.xmas-snow:nth-child(11)': `  left: 38%; animation-duration: 9.2s; animation-delay: 2.8s; font-size: 21px;`,
+  '.xmas-snow:nth-child(12)': `  left: 52%; animation-duration: 8.8s; animation-delay: 4.4s; font-size: 14px;`,
+  '.xmas-snow:nth-child(13)': `  left: 66%; animation-duration: 7.8s; animation-delay: 1.8s; font-size: 18px;`,
+  '.xmas-snow:nth-child(14)': `  left: 80%; animation-duration: 10.2s; animation-delay: 3.2s; font-size: 16px;`,
+  '.xmas-cover::before': `  content: "";
+  position: absolute; inset: 5px;
+  border: 1px solid rgba(216,180,98,.8);
+  pointer-events: none;
+  z-index: 6;`,
+  // 四角金星
+  '.xmas-corner-star': `  position: absolute; color: rgba(232,198,116,.95);
+  font-size: 10px; line-height: 1; pointer-events: none; z-index: 7;
+  text-shadow: 0 0 4px rgba(232,198,116,.6);`,
+  '.xmas-corner-star.st-tl': `  left: 9px; top: 9px;`,
+  '.xmas-corner-star.st-tr': `  right: 9px; top: 9px;`,
+  '.xmas-corner-star.st-bl': `  left: 9px; bottom: 9px;`,
+  '.xmas-corner-star.st-br': `  right: 9px; bottom: 9px;`,
+  // 玻璃球：球形玻璃 + 球内雪景 + 底座 + 蝴蝶结（纯 CSS）
+  '.xmas-globe-wrap': `  position: relative;
+  width: 200px; height: 210px;
+  margin: 0 auto;
+  padding-top: 14px;
+  box-sizing: border-box;`,
+  '.xmas-globe': `  position: relative;
+  width: 176px; height: 176px;
+  border-radius: 50%;
+  margin: 0 auto;
+  background-color: #253058;
+  background-image:
+    radial-gradient(circle at 28% 22%, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 30%),
+    radial-gradient(circle at 75% 30%, rgba(150,170,235,.35) 0%, transparent 40%),
+    radial-gradient(ellipse at 50% 100%, rgba(190,205,240,.55) 0%, transparent 45%),
+    linear-gradient(180deg, #1b2447 0%, #2b3768 38%, #3f5088 62%, #6a7aa8 82%, #93a2c4 100%);
+  border: 2px solid rgba(255,255,255,.85);
+  box-shadow: inset -10px -12px 24px rgba(20,30,60,.4), inset 8px 8px 20px rgba(255,255,255,.35), 0 10px 22px rgba(40,20,20,.25);
+  overflow: hidden;
+  box-sizing: border-box;`,
+  '.xmas-globe::before': `  content: "";
+  position: absolute; left: 20px; top: 18px;
+  width: 52px; height: 30px;
+  border-top: 5px solid rgba(255,255,255,.75);
+  border-radius: 50%;
+  transform: rotate(-28deg);
+  pointer-events: none;`,
+  // 球内雪地
+  '.xmas-globe-snowground': `  position: absolute; left: -10%; right: -10%; bottom: -14px;
+  height: 56px; border-radius: 50%;
+  background-color: #f2f6ff;
+  background-image: linear-gradient(180deg, #e8eeff 0%, #ffffff 60%);
+  box-shadow: 0 -3px 10px rgba(190,210,250,.55);`,
+  // 球内圣诞树
+  '.xmas-globe-tree': `  position: absolute; left: 50%; bottom: 28px;
+  width: 64px; height: 82px; margin-left: -32px;
+  z-index: 2;`,
+  '.xmas-globe-tree-l1': `  position: absolute; left: 0; bottom: 0;
+  width: 0; height: 0;
+  border-left: 32px solid transparent; border-right: 32px solid transparent;
+  border-bottom: 30px solid #2c6b46;`,
+  '.xmas-globe-tree-l2': `  position: absolute; left: 6px; bottom: 22px;
+  width: 0; height: 0;
+  border-left: 26px solid transparent; border-right: 26px solid transparent;
+  border-bottom: 28px solid #33774f;`,
+  '.xmas-globe-tree-l3': `  position: absolute; left: 12px; bottom: 42px;
+  width: 0; height: 0;
+  border-left: 20px solid transparent; border-right: 20px solid transparent;
+  border-bottom: 26px solid #3a8358;`,
+  '.xmas-globe-sparks': `  position: absolute; inset: 0; pointer-events: none; z-index: 5;`,
+  // 球内多颗四角闪光星（漂浮 + 呼吸闪烁）
+  '.xmas-globe-spark': `  position: absolute;
+  color: #ffeaa0;
+  line-height: 1;
+  z-index: 5;
+  text-shadow: 0 0 6px rgba(255,235,170,.9), 0 0 14px rgba(255,220,140,.55);
+  animation: xmasTwinkle 2.6s ease-in-out infinite;`,
+  '.xmas-globe-spark:nth-child(1)': `  left: 46%; top: 26%; font-size: 15px; animation-delay: 0s;`,
+  '.xmas-globe-spark:nth-child(2)': `  left: 24%; top: 18%; font-size: 8px;  animation-delay: .7s;`,
+  '.xmas-globe-spark:nth-child(3)': `  left: 68%; top: 34%; font-size: 9px;  animation-delay: 1.3s;`,
+  '.xmas-globe-spark:nth-child(4)': `  left: 34%; top: 46%; font-size: 6px;  animation-delay: 1.9s;`,
+  '.xmas-globe-spark:nth-child(5)': `  left: 78%; top: 16%; font-size: 7px;  animation-delay: .4s;`,
+  '.xmas-globe-spark:nth-child(6)': `  left: 56%; top: 12%; font-size: 6px;  animation-delay: 1.6s;`,
+  '.xmas-globe-spark:nth-child(7)': `  left: 16%; top: 40%; font-size: 7px;  animation-delay: 2.1s;`,
+  '.xmas-globe-gifts': `  position: absolute; left: 20px; bottom: 22px;
+  font-size: 20px; z-index: 3;`,
+  '.xmas-globe-gifts-r': `  position: absolute; right: 18px; bottom: 22px;
+  font-size: 17px; z-index: 3;`,
+  // 球内飘雪
+  '.xmas-globe-flakes': `  position: absolute; inset: 0; overflow: hidden; border-radius: 50%; pointer-events: none; z-index: 4;`,
+  '.xmas-globe-flake': `  position: absolute; top: -10px; color: rgba(255,255,255,.95);
+  font-size: 10px; animation: xmasSnowFall linear infinite;`,
+  '.xmas-globe-flake:nth-child(1)': `  left: 12%; animation-duration: 5s; animation-delay: 0s; font-size: 9px;`,
+  '.xmas-globe-flake:nth-child(2)': `  left: 26%; animation-duration: 6.5s; animation-delay: 1.2s; font-size: 7px;`,
+  '.xmas-globe-flake:nth-child(3)': `  left: 44%; animation-duration: 5.5s; animation-delay: 2s; font-size: 8px;`,
+  '.xmas-globe-flake:nth-child(4)': `  left: 58%; animation-duration: 7s; animation-delay: 0.7s; font-size: 6px;`,
+  '.xmas-globe-flake:nth-child(5)': `  left: 70%; animation-duration: 6s; animation-delay: 2.6s; font-size: 10px;`,
+  '.xmas-globe-flake:nth-child(6)': `  left: 86%; animation-duration: 8s; animation-delay: 1.6s; font-size: 7px;`,
+  '.xmas-globe-flake:nth-child(7)': `  left: 20%; animation-duration: 5.8s; animation-delay: 0.4s; font-size: 9px;`,
+  '.xmas-globe-flake:nth-child(8)': `  left: 50%; animation-duration: 7.5s; animation-delay: 2.2s; font-size: 6px;`,
+  '.xmas-globe-flake:nth-child(9)': `  left: 76%; animation-duration: 6.2s; animation-delay: 1s; font-size: 8px;`,
+  '.xmas-globe-flake:nth-child(10)': `  left: 36%; animation-duration: 7.2s; animation-delay: 0.3s; font-size: 7px;`,
+  // 手写标题 + 双人头像（窗下）
+  '.xmas-script': `  position: relative;
+  font-family: "Segoe Script", "Brush Script MT", "Snell Roundhand", "Apple Chancery", cursive;
+  font-size: 25px; font-style: italic; text-align: center;
+  color: #f6e0ad; line-height: 1.15; margin: 14px auto 0 auto;
+  text-shadow: 0 2px 8px rgba(0,0,0,.4);`,
+  '.xmas-script small': `  display: block; font-size: 12px; letter-spacing: 5px; color: #ecd6a4; margin-top: 2px;`,
+  '.xmas-people': `  position: relative;
+  display: flex; align-items: flex-end; justify-content: center;
+  margin: 16px auto 0 auto;`,
+  '.xmas-person': `  display: inline-block; text-align: center; margin: 0 16px;`,
+  '.xmas-avatar': `  width: 58px; height: 58px; border-radius: 50%;
+  display: block; margin: 0 auto;
+  border: 2px solid rgba(255,250,235,.95);
+  box-shadow: 0 0 0 2px rgba(212,178,90,.6), 0 6px 14px rgba(0,0,0,.35);`,
+  '.xmas-avatar-fallback': `  width: 58px; height: 58px; border-radius: 50%;
+  display: block; margin: 0 auto; line-height: 52px; font-size: 26px;
+  background: rgba(255,250,235,.85); border: 2px solid rgba(212,178,90,.6);`,
+  '.xmas-name': `  font-size: 11px; color: #f7e6bd; margin-top: 4px; letter-spacing: 1px;`,
+  '.xmas-amp': `  font-family: Georgia, serif; font-size: 18px; color: #f0d9a4; align-self: center; margin: 0 0 12px 0;`,
+  '.xmas-cover-hint': `  position: relative; font-size: 10px; color: #f0d9a4;
+  margin: 12px auto 2px auto; letter-spacing: 2px; text-align: center;`,
+  // 点击后封面渐隐（不再 rotateX 翻转）
+  '.xmas-card[open] .xmas-cover': `  animation: xmasCoverOut .5s ease forwards;`,
+  '.xmas-card[open] summary': `  height: 34px; overflow: hidden; transition: height .5s ease;`,
+  // 内页：暖色纸
+  '.xmas-inside': `  position: relative;
+  background-color: #e9e7e1;
+  background-image: linear-gradient(160deg, #eeedea 0%, #e2e0d9 100%);
+  border: none;
+  border-radius: 6px;
+  margin-top: 12px;
+  padding: 24px 24px 26px 24px;
+  box-sizing: border-box;
+  box-shadow: 0 10px 26px rgba(60,55,45,.18);
+  color: #4a4038;
+  font-family: Georgia, "Songti SC", serif;`,
+  '.xmas-inside::before': `  content: "❄";
+  position: absolute; top: 12px; right: 18px;
+  color: #c19a58; font-size: 16px; opacity: .6;`,
+  // CSS 画的旋转圣诞树
+  '.xmas-tree-stage': `  height: 118px; margin: 4px auto 14px auto;`,
+  '.xmas-tree': `  position: relative; width: 96px; height: 112px; margin: 0 auto;
+  animation: xmasTreeSpin 2.2s cubic-bezier(.2,.8,.2,1) .35s both;`,
+  '.xmas-tree-l1': `  position: absolute; left: 3px; bottom: 10px;
+  border-left: 45px solid transparent; border-right: 45px solid transparent;
+  border-bottom: 44px solid #2e7d4f;`,
+  '.xmas-tree-l2': `  position: absolute; left: 12px; bottom: 40px;
+  border-left: 36px solid transparent; border-right: 36px solid transparent;
+  border-bottom: 42px solid #358c56;`,
+  '.xmas-tree-l3': `  position: absolute; left: 21px; bottom: 68px;
+  border-left: 27px solid transparent; border-right: 27px solid transparent;
+  border-bottom: 40px solid #3f9a5f;`,
+  '.xmas-tree-trunk': `  position: absolute; left: 44px; bottom: 0;
+  width: 8px; height: 12px; background-color: #8a5a34;`,
+  '.xmas-tree-star': `  position: absolute; left: 38px; bottom: 104px;
+  color: #e3b84e; font-size: 20px; line-height: 1;`,
+  '.xmas-tree-balls': `  position: absolute; left: 47px; top: 34px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background-color: #e34b4b;
+  box-shadow: -14px 14px 0 #e8c24e, 13px 18px 0 #4b8fe3, -8px 34px 0 #b05bc4, 9px 40px 0 #e34b4b, -1px 54px 0 #e8c24e;`,
+  '.xmas-inside-title': `  font-size: 19px; font-weight: bold;
+  color: #8a1f2c; letter-spacing: 1px; margin-bottom: 14px;
+  animation: xmasTextIn .6s ease 1.5s both;`,
+  '.xmas-inside-text': `  font-size: 13px; line-height: 1.95; text-align: left; color: #4a4038;
+  animation: xmasTextIn .6s ease 1.9s both;`,
+  '.xmas-inside-text p': `  margin: 0 0 9px 0;`,
+  '.xmas-inside-sign': `  font-size: 12px; color: #7a746a; text-align: right; margin-top: 16px;
+  animation: xmasTextIn .6s ease 2.3s both;`,
+}
+
 // 各类型的基础样式（不含字号/颜色，那两个由组件状态覆盖）
 const BASE = {
   heading:   { 'text-align': 'center', 'font-family': 'Georgia, "Times New Roman", serif', 'margin': '1.6em 0 0.8em' },
@@ -600,6 +1054,19 @@ export function cssRules(comp) {
   if (comp.type === 'forum') {
     return Object.entries(FORUM_CSS).map(([sel, body]) => ({ sel, body }))
   }
+  if (comp.type === 'printer') {
+    return Object.entries(PRINTER_CSS).map(([sel, body]) => ({ sel, body }))
+  }
+  if (comp.type === 'newspaper') {
+    return Object.entries(NEWSPAPER_CSS).map(([sel, body]) => ({ sel, body }))
+  }
+  if (comp.type === 'xmas') {
+    return Object.entries(XMAS_CSS).map(([sel, body]) => ({
+      sel,
+      body,
+      raw: sel.startsWith('@keyframes'),
+    }))
+  }
   const body = cssBody(comp)
   return body ? [{ sel: '.' + cls, body }] : []
 }
@@ -642,15 +1109,15 @@ export function htmlFor(comp) {
       return `    <hr class="${cls}" />`
     case 'image': {
       const w = comp.width
-      const src = comp.src || 'https://example.com/image.jpg'
+      const src = comp.src || 'https://picsum.photos/seed/aoimg/600/400'
       return `    <p class="${cls}"><img src="${escapeHTML(src)}" alt=""${w ? ' width="' + w + '"' : ''} /></p>` +
         (comp.src ? '' : '\n    <!-- 提示：请把图片地址换成你自己的链接 -->')
     }
     case 'music': {
-      const cover = comp.cover || 'https://example.com/cover.jpg'
+      const cover = comp.cover || 'https://picsum.photos/seed/aocover/300/300'
       const title = comp.title || '歌曲名'
       const artist = comp.artist || '歌手'
-      const src = comp.src || 'https://example.com/music.mp3'
+      const src = comp.src || 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'
       return `    <div class="${cls} glass-music-card">
       <p><img src="${escapeHTML(cover)}" alt="${escapeHTML(title)}" class="album-cover"></p>
       <div class="music-info">
@@ -688,7 +1155,7 @@ ${body}
     }
     case 'galgame': {
       const name = comp.name || '角色名'
-      const bg = comp.bg || 'https://via.placeholder.com/600x400'
+      const bg = comp.bg || 'https://picsum.photos/seed/aobg/600/400'
       return `    <div class="galgame-box">
       <img class="galgame-bg-img" src="${escapeHTML(bg)}" alt="Galgame BG" />
       <div class="galgame-dialogue-area">
@@ -700,7 +1167,7 @@ ${galgameLines(Array.isArray(comp.lines) ? comp.lines : [])}
     }
     case 'moments': {
       const name = comp.name || '名字'
-      const avatar = comp.avatar || 'https://via.placeholder.com/80'
+      const avatar = comp.avatar || 'https://picsum.photos/seed/aoavatar/80/80'
       const time = comp.time || '昨天 14:32'
       const photo = comp.photo || ''
       const likes = comp.likes || ''
@@ -731,7 +1198,7 @@ ${replyHtml ? `      <div class="moments-replies">\n${replyHtml}\n      </div>\n
     }
     case 'forum': {
       const username = comp.username || '楼主'
-      const avatar = comp.avatar || 'https://via.placeholder.com/72'
+      const avatar = comp.avatar || 'https://picsum.photos/seed/aoavatar/72/72'
       const time = comp.time || '发表于 2026-08-19 02:00'
       const replies = Array.isArray(comp.replies)
         ? comp.replies.filter((r) => r && (r.text || '').trim())
@@ -765,9 +1232,175 @@ ${replyHtml}
     </div>` +
         (comp.avatar ? '' : '\n    <!-- 提示：请把头像地址换成你自己的链接 -->')
     }
+    case 'printer': {
+      const dateTitle = comp.dateTitle || '8月20日 周四'
+      const dateSub = comp.dateSub || '2026年'
+      const rightLabel = comp.rightLabel || '记录'
+      const count = comp.count || '2'
+      const statusText = comp.statusText || '点击为你打印小票...'
+      const receiptTitle = comp.receiptTitle || 'ANYLOG'
+      const receiptSubtitle = comp.receiptSubtitle || '记录小票'
+      const dateRow = comp.dateRow || '2026年8月20日 星期四'
+      const rows = Array.isArray(comp.rows) ? comp.rows.filter((r) => r && (r.label || '').trim()) : []
+      const total = comp.total || ''
+      const barcodeNum = comp.barcodeNum || ''
+      const footer = comp.footer || '* KEEP THIS RECEIPT FOR YOUR MEMORY *'
+      const rowHtml = rows
+        .map(
+          (r) =>
+            `      <tr>\n        <td>${escapeHTML(r.label)}</td>\n        <td class="amount">${escapeHTML(r.amount || '')}</td>\n      </tr>`
+        )
+        .join('\n')
+      return `    <div class="printer-wrapper">
+      <div class="printer-card">
+        <div class="printer-header">
+          <div class="printer-date-info">
+            <div class="printer-date-title"><p>${escapeHTML(dateTitle)}</p></div>
+            <div class="printer-date-sub"><p>${escapeHTML(dateSub)}</p></div>
+          </div>
+          <div class="printer-right-info">
+            <div><p>${escapeHTML(rightLabel)}</p></div>
+            <div class="printer-count"><p>${escapeHTML(count)}</p></div>
+          </div>
+        </div>
+        <div class="printer-status-bar"><p><span class="printer-loading-icon">↻</span> ${escapeHTML(statusText)}</p></div>
+        <div class="printer-slot"></div>
+      </div>
+      <div class="receipt-paper">
+        <div class="receipt-title"><p>${escapeHTML(receiptTitle)}</p></div>
+        <div class="receipt-subtitle"><p>${escapeHTML(receiptSubtitle)}</p></div>
+        <div class="receipt-divider"></div>
+        <table class="receipt-table"><tbody><tr>
+          <td>日期</td>
+          <td class="amount">${escapeHTML(dateRow)}</td>
+        </tr></tbody></table>
+        <div class="receipt-divider"></div>
+        <table class="receipt-table"><tbody>
+${rowHtml}
+        </tbody></table>
+        <div class="receipt-divider"></div>
+        <table class="receipt-table"><tbody><tr>
+          <td>合计</td>
+          <td class="amount">${escapeHTML(total)}</td>
+        </tr></tbody></table>
+        <div class="receipt-divider"></div>
+        <div class="receipt-barcode-box">
+          <div class="receipt-barcode-lines"></div>
+          <div class="receipt-barcode-num"><p>${escapeHTML(barcodeNum)}</p></div>
+        </div>
+        <div class="receipt-subtitle"><p>${escapeHTML(footer)}</p></div>
+      </div>
+      <div class="receipt-paper-jagged"></div>
+    </div>`
+    }
+    case 'newspaper': {
+      const headTitle = comp.headTitle || '東岸上流週報'
+      const barTags = Array.isArray(comp.barTags) ? comp.barTags.filter((t) => (t || '').trim()) : []
+      const barPlain = Array.isArray(comp.barPlain) ? comp.barPlain.filter((t) => (t || '').trim()) : []
+      const mainTitle = comp.mainTitle || ''
+      const subTitle = comp.subTitle || ''
+      const metaLeft = comp.metaLeft || ''
+      const metaRight = comp.metaRight || ''
+      const paras = Array.isArray(comp.paragraphs) ? comp.paragraphs.filter((p) => (p || '').trim()) : []
+      const imgSrc = comp.imgSrc || ''
+      const imgAlt = comp.imgAlt || ''
+      const imgCaption = comp.imgCaption || ''
+      const barCells = [
+        ...barTags.map((t) => `<td><span class="np-tag">${escapeHTML(t)}</span></td>`),
+        ...barPlain.map((t) => `<td>${escapeHTML(t)}</td>`),
+      ].join('\n        ')
+      const paraHtml = paras.map((p) => `        <p>${escapeHTML(p)}</p>`).join('\n')
+      return `    <div class="np-card">
+      <div class="np-head-title"><p>${escapeHTML(headTitle)}</p></div>
+      <table class="np-bar-table"><tbody><tr>
+        ${barCells}
+      </tr></tbody></table>
+      <div class="np-main-title"><p>${escapeHTML(mainTitle)}</p></div>
+      <div class="np-sub-title"><p>${escapeHTML(subTitle)}</p></div>
+      <table class="np-meta-table"><tbody><tr>
+        <td>${escapeHTML(metaLeft)}</td>
+        <td>${escapeHTML(metaRight)}</td>
+      </tr></tbody></table>
+      <div class="np-body">
+${paraHtml}
+      </div>
+${imgSrc ? `      <div class="np-img-frame">
+        <p><img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(imgAlt)}" /></p>${imgCaption ? `\n        <div class="np-img-caption"><p>${toHTMLText(imgCaption)}</p></div>` : ''}
+      </div>` : ''}    </div>`
+    }
+    case 'xmas': {
+      const scriptTop = comp.scriptTop || 'Merry'
+      const scriptBottom = comp.scriptBottom || 'Christmas'
+      const coverHint = comp.coverHint || '点击打开贺卡 ✦'
+      const paperTop = comp.paperTop || '"With you here, I am merry."'
+      const paperBottom = comp.paperBottom || 'They say, “Merry Christmas.” What I want to say to you is,'
+      const insideTitle = comp.insideTitle || '圣诞快乐'
+      const nameA = comp.personAName || ''
+      const nameB = comp.personBName || ''
+      const avatarA = comp.personAAvatar || ''
+      const avatarB = comp.personBAvatar || ''
+      const paras = Array.isArray(comp.paragraphs) ? comp.paragraphs.filter((p) => (p || '').trim()) : []
+      const sign = comp.sign || ''
+      const paraHtml = paras.map((p) => `        <p>${toHTMLText(p)}</p>`).join('\n')
+      const personA = `<div class="xmas-person">${avatarA ? `<img class="xmas-avatar" src="${escapeHTML(avatarA)}" alt="" />` : '<div class="xmas-avatar-fallback">🐱</div>'}<div class="xmas-name">${escapeHTML(nameA)}</div></div>`
+      const personB = `<div class="xmas-person">${avatarB ? `<img class="xmas-avatar" src="${escapeHTML(avatarB)}" alt="" />` : '<div class="xmas-avatar-fallback">🐱</div>'}<div class="xmas-name">${escapeHTML(nameB)}</div></div>`
+      const bokeh = ['', '', '', '', ''].map(() => '<div class="xmas-bokeh"></div>').join('')
+      const flakes = ['❄', '❅', '❆', '✦', '❄', '❅', '✧', '❄']
+        .map((f) => `<span class="xmas-flake">${f}</span>`)
+        .join('')
+      return `    <details class="xmas-card">
+      <summary>
+        <div class="xmas-paper">
+        <div class="xmas-paper-note">${escapeHTML(paperTop)}</div>
+        <div class="xmas-cover">
+          <span class="xmas-corner-star st-tl">✦</span>
+          <span class="xmas-corner-star st-tr">✦</span>
+          <span class="xmas-corner-star st-bl">✦</span>
+          <span class="xmas-corner-star st-br">✦</span>
+          <div class="xmas-snows">${['❄', '❅', '❆', '❄', '❅', '❆', '❄', '❅', '❆', '❄', '❅', '❆', '❄', '❅'].map((f) => `<span class="xmas-snow">${f}</span>`).join('')}</div>
+          <div class="xmas-globe-wrap">
+            <div class="xmas-globe">
+              <div class="xmas-globe-flakes">${['❄', '❅', '✦', '❄', '❅', '✦', '❄', '✦', '❅', '❄'].map((f) => `<span class="xmas-globe-flake">${f}</span>`).join('')}</div>
+              <div class="xmas-globe-sparks"><span class="xmas-globe-spark">✦</span><span class="xmas-globe-spark">✦</span><span class="xmas-globe-spark">✦</span><span class="xmas-globe-spark">✦</span><span class="xmas-globe-spark">✦</span><span class="xmas-globe-spark">✦</span><span class="xmas-globe-spark">✦</span></div>
+              <div class="xmas-globe-tree">
+                <div class="xmas-globe-tree-l1"></div>
+                <div class="xmas-globe-tree-l2"></div>
+                <div class="xmas-globe-tree-l3"></div>
+              </div>
+              <div class="xmas-globe-gifts">🎁</div>
+              <div class="xmas-globe-gifts-r">🧸</div>
+              <div class="xmas-globe-snowground"></div>
+            </div>
+          </div>
+          <div class="xmas-script">${escapeHTML(scriptTop)}<small>${escapeHTML(scriptBottom)}</small></div>
+          <div class="xmas-people">${personA}<span class="xmas-amp">&amp;</span>${personB}</div>
+          <div class="xmas-cover-hint">${escapeHTML(coverHint)}</div>
+        </div>
+        <div class="xmas-paper-note2">${escapeHTML(paperBottom)}</div>
+        </div>
+      </summary>
+      <div class="xmas-inside">
+        <div class="xmas-tree-stage">
+          <div class="xmas-tree">
+            <div class="xmas-tree-star">★</div>
+            <div class="xmas-tree-balls"></div>
+            <div class="xmas-tree-l1"></div>
+            <div class="xmas-tree-l2"></div>
+            <div class="xmas-tree-l3"></div>
+            <div class="xmas-tree-trunk"></div>
+          </div>
+        </div>
+        <div class="xmas-inside-title">${escapeHTML(insideTitle)}</div>
+        <div class="xmas-inside-text">
+${paraHtml}
+        </div>
+        <div class="xmas-inside-sign">${escapeHTML(sign)}</div>
+      </div>
+    </details>`
+    }
     case 'chat': {      const name = comp.name || '测试'
       const status = comp.status || 'Online'
-      const avatar = comp.avatar || 'https://via.placeholder.com/100'
+      const avatar = comp.avatar || 'https://picsum.photos/seed/aoavatar/100/100'
       const time = comp.time || '今天 18:51'
       const inputText = comp.inputText || 'iMessage 信息'
       const msgs = Array.isArray(comp.messages) ? comp.messages.filter((m) => m && (m.text || '').trim()) : []
@@ -862,8 +1495,15 @@ export function generate(components) {
       const key = rule.sel + '|' + rule.body
       if (seen.has(key)) continue // 同名规则只注入一次（如多个便利贴共用样式）
       seen.add(key)
-      css += `#workskin ${rule.sel} {\n${rule.body}\n}\n\n`
-      preview += `#preview ${rule.sel} {\n${rule.body}\n}\n`
+      if (rule.raw) {
+        // 原始规则（如 @keyframes）：sel="@keyframes name"，body=帧内容，拼成完整规则
+        const full = `${rule.sel} {\n${rule.body}\n}`
+        css += full + '\n\n'
+        preview += full + '\n'
+      } else {
+        css += `#workskin ${rule.sel} {\n${rule.body}\n}\n\n`
+        preview += `#preview ${rule.sel} {\n${rule.body}\n}\n`
+      }
     }
   }
   return { html: html.trim(), css: css.trim(), preview }
