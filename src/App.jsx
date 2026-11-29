@@ -1380,9 +1380,123 @@ function Home({ onOpenExample, onStartBlank }) {
   )
 }
 
+/* ==================== 手机端布局 ==================== */
+// 手机端首页：规整示例网格（参考图1：卡片阵列，不乱放）
+function MobileHome({ onOpenExample, onStartBlank }) {
+  return (
+    <div className="m-home">
+      <div className="m-home-bar">
+        <span className="m-logo">ao</span>
+        <span className="m-home-brand">ao代码编辑</span>
+      </div>
+      <div className="m-home-head">
+        <h1>把喜欢的故事<br />做成好看的样式</h1>
+        <p>选一个示例开始，或从空白创作</p>
+        <button className="m-primary" onClick={onStartBlank}>开始创作 ↗</button>
+      </div>
+      <div className="m-examples-title">示例模板 <span>{EXAMPLES.length} 个</span></div>
+      <div className="m-examples-grid">
+        {EXAMPLES.map((ex) => (
+          <button key={ex.id} className="m-ex-card" onClick={() => onOpenExample(ex)}>
+            <div className="m-ex-thumb"><span className="m-ex-glyph">{ex.glyph}</span></div>
+            <div className="m-ex-name">{ex.title}</div>
+            <div className="m-ex-sub">{ex.subtitle}</div>
+          </button>
+        ))}
+      </div>
+      <div className="m-home-foot">AO3 Workskin 可视化编辑器</div>
+    </div>
+  )
+}
+
+// 手机端编辑器：上方编辑画布 + 下方代码（参考图2），无左侧拖拽栏
+function MobileEditor({
+  components, selectedId, html, css, selected,
+  onSelect, onUpdate, onRemove, onHome, onAdd,
+}) {
+  const [tab, setTab] = useState('edit') // edit | code
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const noop = () => {}
+  const add = (type) => {
+    if (onAdd) onAdd(type)
+    setSheetOpen(false)
+  }
+  return (
+    <div className="m-editor">
+      <div className="m-topbar">
+        <button className="m-back" onClick={onHome} title="返回首页">←</button>
+        <span className="m-top-title">ao代码编辑</span>
+        <button className="m-top-btn" onClick={() => setSheetOpen(true)}>＋组件</button>
+        <button className="m-top-btn" onClick={() => setTab(tab === 'edit' ? 'code' : 'edit')}>
+          {tab === 'edit' ? '代码' : '编辑'}
+        </button>
+      </div>
+
+      {tab === 'edit' ? (
+        <div className="m-edit-area">
+          <div className="m-edit-scroll" onClick={() => onSelect(null)}>
+            {components.length === 0 && (
+              <div className="m-placeholder">点右上角「＋组件」添加内容</div>
+            )}
+            {components.map((c, i) => (
+              <ComponentItem
+                key={c.id}
+                comp={c}
+                index={i}
+                onUpdate={onUpdate}
+                onRemove={onRemove}
+                onDragStart={noop}
+                onDragOver={noop}
+                onDragEnd={noop}
+                isDragging={false}
+                selected={selectedId === c.id}
+                onSelect={onSelect}
+              />
+            ))}
+          </div>
+          {selected && <FormatToolbar comp={selected} onUpdate={onUpdate} />}
+        </div>
+      ) : (
+        <div className="m-code-area">
+          <CodePanel html={html} css={css} />
+        </div>
+      )}
+
+      {sheetOpen && (
+        <div className="m-sheet-mask" onClick={() => setSheetOpen(false)}>
+          <div className="m-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="m-sheet-head">
+              <strong>添加组件</strong>
+              <button onClick={() => setSheetOpen(false)}>✕</button>
+            </div>
+            {PALETTE_CATS.map((cat) => {
+              const items = PALETTE.filter((p) => p.cat === cat.key)
+              if (!items.length) return null
+              return (
+                <div key={cat.key} className="m-sheet-cat">
+                  <div className="m-sheet-cat-title">{cat.name}</div>
+                  <div className="m-sheet-items">
+                    {items.map((p) => (
+                      <button key={p.type} className="m-sheet-item" onClick={() => add(p.type)}>
+                        <span className="m-sheet-item-ico"><ComponentIcon type={p.type} size={18} /></span>
+                        <span>{p.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function App() {
   const [view, setView] = useState('home')
   const [codeCollapsed, setCodeCollapsed] = useState(true)
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768)
   const [components, setComponents] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [draggingId, setDraggingId] = useState(null)
@@ -1391,6 +1505,12 @@ export default function App() {
   const dragRef = useRef(null)
 
   const { html, css, preview } = generate(components)
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   const startBlank = () => {
     setComponents([])
@@ -1489,7 +1609,29 @@ export default function App() {
   }
 
   if (view === 'home') {
-    return <Home onOpenExample={openExample} onStartBlank={startBlank} />
+    return isMobile
+      ? <MobileHome onOpenExample={openExample} onStartBlank={startBlank} />
+      : <Home onOpenExample={openExample} onStartBlank={startBlank} />
+  }
+
+  if (isMobile) {
+    return (
+      <>
+        <MobileEditor
+          components={components}
+          selectedId={selectedId}
+          html={html}
+          css={css}
+          selected={components.find((c) => c.id === selectedId) || null}
+          onSelect={setSelectedId}
+          onUpdate={updateComponent}
+          onRemove={removeComponent}
+          onHome={goHome}
+          onAdd={(type) => addComponent(type)}
+        />
+        <style>{preview}</style>
+      </>
+    )
   }
 
   return (
