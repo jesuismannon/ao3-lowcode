@@ -661,8 +661,8 @@ html, body, #root { height: 100%; }
 /* 第七张：圣诞贺卡（生活小票旁边，底部空位，不遮标题） */
 .oc-7 {
   left: 25% !important; bottom: 4% !important; top: auto !important; right: auto !important;
-  width: 126px !important; height: 152px !important;
+  width: 168px !important; height: 200px !important;
   transform: rotate(7deg) !important;
 }
 .oc-7:hover { transform: rotate(7deg) translateY(-8px) scale(1.06) !important; z-index: 8; }
-.oc-7 .ex-demo-inner { transform: scale(.17) !important; }
+.oc-7 .ex-demo-inner { transform: scale(.23) !important; }
