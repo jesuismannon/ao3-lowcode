@@ -180,13 +180,14 @@ function EnvelopeLetter({ value, onChange }) {
   const ref = useRef(null)
   const mounted = useRef(false)
   useEffect(() => {
-    if (!mounted.current && ref.current) {
-      mounted.current = true
+    if (!ref.current) return
+    // 从输入框等外部改动时同步信纸显示；正在编辑时不打断光标
+    const current = readText(ref.current)
+    if ((value || '') !== current) {
       const html = (value || '').split('\n').map((l) => escapeHtml(l)).join('<br>\n')
       ref.current.innerHTML = html || '<br>'
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [value])
   return React.createElement('div', {
     ref,
     contentEditable: true,
@@ -1150,6 +1151,15 @@ function ComponentItem({
               </div>
             </div>
           </details>
+          <div className="comp-controls">
+            <label>信件内容
+              <GrowInput
+                value={comp.text || ''}
+                placeholder="亲爱的阁下：…（用换行分段）"
+                onChange={(e) => onUpdate(comp.id, { text: e.target.value })}
+              />
+            </label>
+          </div>
           <p style={{ textAlign: 'center', color: '#888', fontSize: 13, marginTop: 10 }}>
             ( 点击信封开启 / 再次点击收回 )
           </p>
