@@ -444,15 +444,14 @@ const MOMENTS_CSS = {
   font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;
   box-shadow: 0 2px 12px rgba(0,0,0,0.06) !important;`,
   '.moments-head': `  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;`,
+  align-items: center !important;`,
   '.moments-avatar': `  width: 40px !important;
   height: 40px !important;
   border-radius: 8px !important;
-  object-fit: cover !important;
   border: 1px solid #eee !important;
   flex-shrink: 0 !important;`,
-  '.moments-meta': `  line-height: 1.35 !important;`,
+  '.moments-meta': `  line-height: 1.35 !important;
+  margin-left: 10px !important;`,
   '.moments-name': `  font-weight: 700 !important;
   color: #1f1f1f !important;
   font-size: 0.9em !important;`,
@@ -471,10 +470,10 @@ const MOMENTS_CSS = {
   padding: 8px 0 4px !important;
   display: flex !important;
   justify-content: flex-end !important;
-  gap: 18px !important;
   font-size: 0.78em !important;`,
   '.moments-like': `  color: #8a8a8a !important;`,
-  '.moments-comment': `  color: #8a8a8a !important;`,
+  '.moments-comment': `  color: #8a8a8a !important;
+  margin-left: 18px !important;`,
   '.moments-replies': `  background: #f7f7f5 !important;
   border-radius: 6px !important;
   padding: 6px 10px !important;
@@ -497,17 +496,16 @@ const FORUM_CSS = {
   font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;`,
   '.forum-head': `  display: flex !important;
   align-items: center !important;
-  gap: 10px !important;
   padding: 12px 16px !important;
   background: #fafaf9 !important;
   border-bottom: 1px solid #eee !important;`,
   '.forum-avatar': `  width: 36px !important;
   height: 36px !important;
   border-radius: 50% !important;
-  object-fit: cover !important;
   flex-shrink: 0 !important;`,
   '.forum-userbox': `  flex: 1 !important;
-  line-height: 1.35 !important;`,
+  line-height: 1.35 !important;
+  margin-left: 10px !important;`,
   '.forum-username': `  font-weight: 700 !important;
   font-size: 0.88em !important;
   color: #1f1f1f !important;`,
