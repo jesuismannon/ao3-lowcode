@@ -20,28 +20,28 @@
   display: inline-flex; align-items: center; justify-content: center;
   width: 30px; height: 30px; border-radius: 9px;
   background: #111; color: #fff; font-family: Georgia, serif;
-  font-weight: 700; font-size: 17px;
+  font-weight: 700; font-size: 19px;
 }
-.m-home-brand { font-size: 15px; font-weight: 700; letter-spacing: .5px; }
+.m-home-brand { font-size: 17px; font-weight: 700; letter-spacing: .5px; }
 .m-home-head { padding: 46px 24px 18px; }
-.m-eyebrow { font-size: 11px; letter-spacing: 2px; color: #df2836; font-weight: 700; }
+.m-eyebrow { font-size: 13px; letter-spacing: 2px; color: #df2836; font-weight: 700; }
 .m-home-head h1 {
-  font-size: 30px; line-height: 1.25; font-weight: 700; letter-spacing: -.8px;
+  font-size: 34px; line-height: 1.25; font-weight: 700; letter-spacing: -.8px;
   margin-top: 10px; font-family: Georgia, "Songti SC", serif;
 }
 .m-home-head h1 em { font-style: italic; color: #df2836; }
-.m-desc { margin-top: 12px; font-size: 12px; color: #8a8a8a; line-height: 1.7; }
+.m-desc { margin-top: 12px; font-size: 14px; color: #8a8a8a; line-height: 1.7; }
 .m-primary {
   margin-top: 20px; width: 100%; height: 46px; border: none; border-radius: 12px;
-  background: #df2836; color: #fff; font-size: 15px; font-weight: 600;
+  background: #df2836; color: #fff; font-size: 17px; font-weight: 600;
   box-shadow: 0 6px 16px rgba(223,40,54,.25); cursor: pointer;
 }
 .m-primary:active { background: #c81e2a; }
 .m-examples-title {
-  padding: 8px 24px 12px; font-size: 15px; font-weight: 700;
+  padding: 8px 24px 12px; font-size: 17px; font-weight: 700;
   display: flex; justify-content: space-between; align-items: center;
 }
-.m-examples-title span { font-size: 12px; font-weight: 400; color: #9a9a9a; }
+.m-examples-title span { font-size: 14px; font-weight: 400; color: #9a9a9a; }
 .m-examples-grid {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
   padding: 0 20px;
@@ -68,9 +68,9 @@
   transform: scale(.28) !important;
   transform-origin: top left !important;
 }
-.m-ex-name { font-size: 14px; font-weight: 700; color: #1f1f1f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.m-ex-sub { font-size: 11px; color: #9a9a9a; margin-top: 4px; line-height: 1.4; height: 30px; overflow: hidden; }
-.m-home-foot { text-align: center; font-size: 11px; color: #b0b0b0; margin-top: 28px; }
+.m-ex-name { font-size: 16px; font-weight: 700; color: #1f1f1f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-ex-sub { font-size: 13px; color: #9a9a9a; margin-top: 4px; line-height: 1.4; height: 30px; overflow: hidden; }
+.m-home-foot { text-align: center; font-size: 13px; color: #b0b0b0; margin-top: 28px; }
 
 /* ---------- 手机端编辑器 ---------- */
 .m-editor { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -81,12 +81,12 @@
 }
 .m-back {
   width: 32px; height: 32px; border-radius: 9px; border: 1px solid #e2e2e2;
-  background: #fff; color: #333; font-size: 16px; cursor: pointer; flex: none;
+  background: #fff; color: #333; font-size: 18px; cursor: pointer; flex: none;
 }
-.m-top-title { font-size: 14px; font-weight: 700; flex: 1; white-space: nowrap; }
+.m-top-title { font-size: 16px; font-weight: 700; flex: 1; white-space: nowrap; }
 .m-top-btn {
   height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #df2836;
-  background: #fff; color: #df2836; font-size: 12px; font-weight: 600; cursor: pointer; flex: none;
+  background: #fff; color: #df2836; font-size: 14px; font-weight: 600; cursor: pointer; flex: none;
 }
 .m-top-btn:active { background: #fff2f3; }
 
@@ -96,7 +96,7 @@
   padding: 14px 14px 80px;
 }
 .m-placeholder {
-  padding: 60px 20px; text-align: center; color: #aaa; font-size: 14px;
+  padding: 60px 20px; text-align: center; color: #aaa; font-size: 16px;
   border: 1px dashed #d5d5d5; border-radius: 14px; background: rgba(255,255,255,.6);
 }
 /* 复用 ComponentItem：隐藏拖拽手柄，宽度撑满 */
@@ -104,7 +104,7 @@
 .m-edit-scroll .ws-item .handle { display: none !important; }
 .m-edit-scroll .ws-item .del { right: 8px !important; top: 8px !important; z-index: 2; }
 .m-edit-scroll input, .m-edit-scroll textarea, .m-edit-scroll select {
-  font-size: 16px !important; max-width: 100%;
+  font-size: 18px !important; max-width: 100%;
 }
 .m-edit-area .m-format-toolbar, .m-edit-area .toolbar {
   flex: none; border-top: 1px solid rgba(0,0,0,.07); background: #fff;
@@ -112,8 +112,8 @@
 }
 
 .m-code-area { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; -webkit-overflow-scrolling: touch; }
-.m-code-area .code-card h3 { font-size: 14px; }
-.m-code-area textarea { font-size: 12px !important; }
+.m-code-area .code-card h3 { font-size: 16px; }
+.m-code-area textarea { font-size: 14px !important; }
 
 /* ---------- 组件选择底部弹层 ---------- */
 .m-sheet-mask {
@@ -128,19 +128,19 @@
 }
 .m-sheet-head {
   display: flex; justify-content: space-between; align-items: center;
-  padding-bottom: 12px; border-bottom: 1px solid #eee; font-size: 16px;
+  padding-bottom: 12px; border-bottom: 1px solid #eee; font-size: 18px;
 }
 .m-sheet-head button {
   width: 30px; height: 30px; border-radius: 8px; border: 1px solid #e5e5e5;
-  background: #fff; font-size: 14px; cursor: pointer;
+  background: #fff; font-size: 16px; cursor: pointer;
 }
 .m-sheet-cat { margin-top: 16px; }
-.m-sheet-cat-title { font-size: 12px; color: #9a9a9a; margin-bottom: 8px; font-weight: 600; }
+.m-sheet-cat-title { font-size: 14px; color: #9a9a9a; margin-bottom: 8px; font-weight: 600; }
 .m-sheet-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .m-sheet-item {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   padding: 10px 4px; border: 1px solid #eee; border-radius: 12px;
-  background: #fafafa; font-size: 11px; color: #333; cursor: pointer;
+  background: #fafafa; font-size: 13px; color: #333; cursor: pointer;
   min-width: 0; text-align: center;
 }
 .m-sheet-item:active { background: #fff2f3; border-color: #df2836; }
@@ -179,7 +179,7 @@
     padding: 9px 11px !important;
     box-shadow: none !important;
     outline: none !important;
-    font-size: 15px !important;
+    font-size: 17px !important;
     min-height: 40px;
   }
   #preview .comp-controls label > input:hover,
@@ -212,7 +212,7 @@
     border: 1px solid #d9d9d9 !important;
     border-radius: 8px !important;
     padding: 9px 11px !important;
-    font-size: 15px !important;
+    font-size: 17px !important;
     min-height: 40px !important;
     box-shadow: none !important;
     overflow: hidden !important;
