@@ -1422,10 +1422,6 @@ function MobileHome({ onOpenExample, onStartBlank }) {
   ]
   return (
     <div className="m-home">
-      <div className="m-home-bar">
-        <span className="m-logo">ao</span>
-        <span className="m-home-brand">ao代码编辑</span>
-      </div>
       <div className="m-home-head">
         <p className="m-eyebrow">AO3 WORKSKIN STUDIO</p>
         <h1>Designing artifacts<br />that <em>feel alive.</em></h1>
